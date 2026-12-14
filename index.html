@@ -330,7 +330,7 @@ document.body.classList.add('sin');
 animar(0);
 if(quieto)document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>animar(0)));
 (async()=>{
-const SB_URL='PEGUE_AQUI_LA_URL_DE_SUPABASE',SB_KEY='PEGUE_AQUI_LA_CLAVE_ANON';
+const SB_URL='https://cxxzfsmhztogkevscsmu.supabase.co',SB_KEY='SU_CLAVE';
 const lg=$('login'),lm=$('lmsg');lg.hidden=false;
 if(SB_URL.startsWith('PEGUE')){lm.textContent='Falta configurar Supabase (vea el LEEME).';return}
 sb=supabase.createClient(SB_URL,SB_KEY);
