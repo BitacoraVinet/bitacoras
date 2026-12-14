@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitácoras de planta eléctrica y carros</title>
+<meta name="x-search" content="Bitácora con registro de la planta eléctrica, mantenimientos y fechas de revisión de Dekra CR de los carros, e historiales en tabla. Permite anotar, editar, filtrar y descargar los registros en CSV.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f2;--card:#fff;--ink:#1c252e;--mute:#5c6875;--line:#d5dae0;--acc:#f2b705;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12171c;--card:#1b232b;--ink:#e8ecef;--mute:#9aa7b4;--line:#313c47;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12171c;--card:#1b232b;--ink:#e8ecef;--mute:#9aa7b4;--line:#313c47;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:20px 16px}
+h1,h2,.num{font-family:'Barlow Semi Condensed',Barlow,sans-serif}
+h1{margin:0 0 12px;font-size:2rem}h2{margin:24px 0 8px;font-size:1.3rem}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:4px solid var(--acc)}
+.tabs button{border-radius:8px 8px 0 0;border-bottom:0;font-weight:600}
+.tabs [aria-selected=true],.primary{background:var(--acc);border-color:var(--acc);color:#1c252e;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.stats div{background:var(--card);padding:12px;color:var(--mute)}
+.num{display:block;font-size:1.6rem;color:var(--ink)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+label{display:grid;gap:3px;font-size:.9rem;color:var(--mute)}
+label input,label select,label textarea{color:var(--ink);background:var(--bg);width:100%}
+.full{grid-column:1/-1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+ul{list-style:none;padding:0;margin:0}
+li{background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;overflow-wrap:anywhere}
+li b{margin-right:10px}li small{color:var(--mute);display:block}
+li button{padding:2px 8px;margin:6px 6px 0 0;font-size:.85rem}
+.open{border-left:5px solid var(--bad)}
+#msg{color:var(--bad);min-height:1.4em}
+:root{--bg:#f8f9fb;--line:#e1e6ec;--acc:#3563ad}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12171c;--line:#313c47}}
+:root[data-theme=dark]{--bg:#12171c;--line:#313c47}
+body,h1,h2,.num{font-family:Poppins,system-ui,sans-serif}
+body{font-size:15px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(#108a8b,#0b6f72);color:#fff;padding:18px 8px}
+.logo{font:700 2.4rem/1 Caveat,cursive;padding:0 8px 18px}
+.logo span{font:400 1.3rem Poppins,sans-serif;letter-spacing:3px}
+.tabs{flex-direction:column;border:0}
+.tabs button{background:none;border:0;border-left:3px solid transparent;border-radius:8px;color:#fff;text-align:left;padding:11px 14px}
+.tabs [aria-selected=true]{background:#ffffff30;border-color:#fff;color:#fff}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:18px 24px;color:var(--mute)}
+main{max-width:none;margin:0;padding:16px 24px}
+.banner{background:linear-gradient(100deg,#0b1a33,#142a50);color:#fff;border-radius:12px;border-bottom:2px solid #4aa8cf;padding:20px 24px}
+.banner small{color:#6cc0e0;letter-spacing:1px}
+.banner h1{margin:2px 0;font-size:1.5rem}
+.banner p{margin:0;color:#cfd8e6}
+.primary{background:#3563ad;border-color:#3563ad;color:#fff}
+.stats,form,ul{border-radius:10px;overflow:hidden}
+@media(max-width:700px){.app{display:block}aside{padding:10px 8px}.logo{padding-bottom:8px}.tabs{flex-direction:row}main{padding:12px}}
+aside{padding:14px 6px}
+.logo{display:block;width:160px;padding:0;margin:4px 8px 20px}
+.tabs{display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:14px}
+.tabs button,.tabs [aria-selected=true]{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;font-size:.88rem;font-weight:600;line-height:1.2;background:#ffffff0d;border:1px solid #ffffff26;border-radius:10px;color:#fff}
+.tabs [aria-selected=true]{background:#ffffff33;box-shadow:0 0 14px #ffffff40}
+.tabs i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px}
+.tabs [aria-selected=true] i{background:#fff;color:#0b7779}
+svg{width:18px;height:18px;flex:none}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;border-radius:8px;color:#fff;padding:10px 12px;margin-bottom:2px;font-size:.9rem}
+nav button:hover{background:#ffffff1a}
+nav [aria-current=true]{background:#ffffff30;border-left-color:#fff;font-weight:600}
+nav [aria-current=true] svg{color:#ff6b7a}
+@media(max-width:700px){nav{display:flex;flex-wrap:wrap}nav button{width:auto}}
+.logo{display:flex;align-items:flex-end;gap:6px;width:auto;margin:4px 6px 20px}
+.logo img{width:92px}
+.logo span{font:400 .95rem/1 Poppins,sans-serif;letter-spacing:2px;padding-bottom:6px}
+.banner{position:relative;padding-right:160px;min-height:116px}
+#fx{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:130px;height:100px}
+@media(max-width:520px){.banner{padding-right:96px}#fx{right:4px;width:88px;height:68px}}
+.tw{padding:0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:#0b1a33;color:#fff;font-weight:600}
+table:not(.tc):not(.tk) td:nth-child(7),.tc td:nth-child(11){white-space:normal;min-width:160px}
+.pend td:first-child{border-left:5px solid var(--bad)}
+td button{padding:2px 8px;margin-right:4px}
+main{min-width:0}
+[hidden]{display:none!important}
+#noacc{display:none}
+body.sin #noacc{display:block}
+.topw{position:relative}
+.topw .top{padding-right:150px}
+#tcfg{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+#tcfg[aria-selected=true]{background:#3563ad;border-color:#3563ad;color:#fff}
+body.sin main>:not(.banner):not(#noacc):not(#msg),body.sin .tabs,body.sin #menu{display:none!important}
+body.lector form:not(#aform),body.lector #ftitle,body.lector table button{display:none!important}
+#cfg input,#cfg select{max-width:100%}
+#alist li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+#mlist,#dlist{margin-top:12px}
+.tk td:nth-child(4){white-space:normal;min-width:160px}
+
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none!important}
+.lbox{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:12px}
+.lbox form{border:0;padding:0;display:grid;gap:12px}
+.lbox h1{font-size:1.4rem;margin:0}
+#lmsg{color:var(--bad);margin:0;min-height:1.4em}
+.lbox .link{background:none;border:0;color:#3563ad;text-decoration:underline;padding:0;justify-self:start}
+#salir{position:absolute;right:68px;top:50%;transform:translateY(-50%)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="login" hidden><div class="lbox"><h1>Bitácoras</h1>
+<form id="lform"><label>Correo<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar</button><button type="button" class="link" id="olvide">Olvidé mi contraseña</button></form>
+<form id="cform" hidden><h1>Cree su contraseña</h1><label>Nueva contraseña (mínimo 8)<input name="p1" type="password" autocomplete="new-password" required></label><label>Repita la contraseña<input name="p2" type="password" autocomplete="new-password" required></label><button class="primary">Guardar e ingresar</button></form>
+<form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
+<p id="lmsg" role="status"></p></div></div>
+<div class="app">
+<aside>
+<div class="logo"><img src="data:image/png;base64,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" alt="vinet."><span>BITÁCORA</span></div>
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="planta"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Planta eléctrica</button>
+<button role="tab" data-tab="carros"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3"/></svg></i>Carros</button>
+<button role="tab" data-tab="historial"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></i>Historial planta</button>
+<button role="tab" data-tab="histcarros"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></i>Historial carros</button>
+</div>
+<nav id="menu"></nav>
+</aside>
+<div>
+<div class="topw"><div class="top" id="crumb"></div><button type="button" id="salir" hidden>Salir</button><button type="button" data-tab="config" id="tcfg" aria-label="Configuración" title="Configuración" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+<main>
+<div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
+<div class="stats" id="stats"></div>
+<p id="msg" role="status">Cargando registros…</p>
+<h2 id="ftitle">Nuevo registro</h2>
+<form id="form"></form>
+<div id="mbox"><h2 id="mtitle">Mantenimientos</h2><form id="mform"></form><ul id="mlist"></ul></div>
+<div id="dbox"><h2 id="dtitle">Dekra CR</h2><form id="dform"></form><ul id="dlist"></ul></div>
+<div class="bar" id="hbar"><h2>Historial de revisión</h2><span><select id="filter" aria-label="Filtrar"></select> <button id="csv" hidden>Descargar CSV</button></span></div>
+<ul id="list"></ul>
+<div class="bar" id="hbar2"><h2>Historial de mantenimientos</h2></div>
+<ul id="list2"></ul>
+<p id="noacc">Verificando su acceso…</p>
+<div id="cfg" hidden>
+<h2>Accesos de usuarios</h2>
+<p>Escriba el correo y el permiso. Se le enviará una invitación para que cree su contraseña.</p>
+<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="lector">Solo lectura</option></select></label><div class="full"><button class="primary">Enviar invitación</button></div></form>
+<p id="amsg" role="status"></p>
+<ul id="alist"></ul>
+</div>
+</main>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const F=(k,l,t='text',x={})=>({k,l,t,...x});
+const SN=['','Sí','No'];
+const CAR=['','ACC-280','CL349879'];
+const campos={
+planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('horas','Horas trabajadas de planta','number'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area')],
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje','number'),F('gasolina','Nivel de gasolina','select',{o:['','1/4','2/4','3/4','4/4']}),F('costo','Costo (₡)','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
+const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area')];
+const mcampos={
+planta:()=>[F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próximo mantenimiento','date')],
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje','number'),F('gasolina','Nivel de gasolina','select',{o:['','1/4','2/4','3/4','4/4']}),F('costo','Costo (₡)','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
+let sb=null,tab='planta',edit=null,editm=null,editd=null,db=null,dl=null,data={planta:[],carros:[],dekra:[]},filtro='';
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fch=s=>s?s.split('-').reverse().join('/'):'—';
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const coleccion=()=>tab==='carros'||tab==='histcarros'?'carros':'planta';
+const orden=(c=coleccion())=>[...data[c]].sort((a,b)=>(b.fecha+b.id).localeCompare(a.fecha+a.id));
+const carros=()=>[...new Set(data.carros.map(r=>r.carro))].sort();
+function armar(f,cs,vals,editando,cancelar,etq){
+f.textContent='';
+for(const c of cs){
+const lab=el('label',c.l,c.t==='area'?'full':'');
+const i=el(c.t==='select'?'select':c.t==='area'?'textarea':'input');
+i.name=c.k;
+if(c.o)c.o.forEach(o=>i.add(new Option(o||'—',o)));else if(c.t!=='area')i.type=c.t;
+if(c.t==='number'){i.step='any';i.min=0;if(c.max)i.max=c.max}
+if(c.req)i.required=true;
+const v=vals[c.k]??(c.k==='fecha'?hoy():null);if(v!=null)i.value=v;
+lab.append(i);f.append(lab)}
+const b=el('div',null,'full'),s=el('button',editando?'Guardar cambios':etq,'primary');b.append(s);
+if(editando){const x=el('button','Cancelar');x.type='button';x.onclick=cancelar;b.append(' ',x)}
+f.append(b)}
+function formulario(vals={}){
+armar($('form'),campos[coleccion()](),vals,edit,()=>{edit=null;formulario()},'Guardar registro');
+$('ftitle').textContent=edit?'Editar registro':'Nuevo registro'}
+function mformulario(vals={}){
+armar($('mform'),mcampos[coleccion()](),vals,editm,()=>{editm=null;mformulario()},'Guardar mantenimiento');
+$('mtitle').textContent=editm?'Editar mantenimiento':'Mantenimientos'}
+function dformulario(vals={}){
+armar($('dform'),dcampos(),vals,editd,()=>{editd=null;dformulario()},'Guardar fecha');
+$('dtitle').textContent=editd?'Editar fecha de Dekra CR':'Dekra CR'}
+async function guardar(e,editId,tipo){e.preventDefault();
+if(!db)return $('msg').textContent='No se puede guardar aquí. Abra la página publicada con su cuenta.';
+const r=Object.fromEntries(new FormData(e.target));if(r.carro)r.carro=r.carro.trim();
+const nuevo=!editId,id=editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),btn=e.submitter;
+if(tipo==='mant'&&nuevo)r.fecha=hoy();
+btn.disabled=true;
+try{const d=db.collection(tipo==='dekra'?'dekra':coleccion()).doc(id);await(nuevo?d.set(r):d.update(r));
+if(tipo==='mant'){editm=null;mformulario()}else if(tipo==='dekra'){editd=null;dformulario()}else{edit=null;formulario()}$('msg').textContent=''}
+catch(err){btn.disabled=false;$('msg').textContent='No se pudo guardar. Revise su conexión o sus permisos e intente de nuevo.'}}
+$('form').onsubmit=e=>guardar(e,edit,'main');
+$('mform').onsubmit=e=>guardar(e,editm,'mant');
+$('dform').onsubmit=e=>guardar(e,editd,'dekra');
+function resumen(){
+const s=$('stats');s.textContent='';const o=orden();
+s.hidden=coleccion()==='carros';if(s.hidden)return;
+const box=(t,v,d)=>{const b=el('div',t);b.append(el('span',v,'num'),el('span',d||''));s.append(b)};
+if(coleccion()!=='carros'){const u=k=>o.find(r=>r[k]),a=u('l1'),m=u('prox');
+box('Amperaje (A)',a?a.l1:'—',a&&'Medido '+fch(a.fecha));
+box('Próximo mantenimiento',fch(m?.prox),m?.prox&&m.prox<hoy()?'Vencido':m&&'Último '+fch(m.fecha))}
+else{for(const n of [...new Set(['ACC-280','CL349879',...carros()])]){const r=o.find(x=>x.carro===n&&x.prox);
+box(n,r?fch(r.prox):'—',r?(r.prox<hoy()?'Mantenimiento vencido. ':'Próximo mantenimiento. ')+(r.proxkm?'A los '+r.proxkm+' km':''):'Sin mantenimiento anotado');
+const d=orden('dekra').find(x=>x.carro===n&&x.prox);
+box('Dekra '+n,d?fch(d.prox):'—',d?(d.prox<hoy()?'Revisión vencida. ':'Próxima revisión. ')+'Última: '+fch(d.fecha):'Sin fechas de Dekra')}}}
+const esMant=r=>!!(r.fmant||r.trabajo||r.prox||r.proxkm);
+const esRev=r=>['resp','horas','frecarga','recargado','l1','obs'].some(k=>r[k])||!esMant(r);
+function lista(){
+const sel=$('filter'),esP=coleccion()!=='carros';sel.hidden=esP;
+if(!esP){const ops=carros();sel.textContent='';sel.add(new Option('Todos',''));ops.forEach(o=>sel.add(new Option(o,o)));
+if(!ops.includes(filtro))filtro='';sel.value=filtro}
+if(tab==='planta'||tab==='carros')return;
+const todos=orden().filter(r=>esP||!filtro||r.carro===filtro);
+const msg=tab==='histcarros'?'Todavía no hay registros. Anótelos en la sección Carros.':'Todavía no hay registros. Anótelos en la sección Planta eléctrica.';
+const pon=(id,rows,modo)=>{const ul=$(id);ul.textContent='';if(rows.length)tabla(ul,rows,modo);else ul.append(el('li',msg))};
+if(tab==='histcarros'){pon('list',todos,'carros');pon('list2',orden('dekra').filter(r=>!filtro||r.carro===filtro),'dekra');return}
+pon('list',todos.filter(esRev),false);pon('list2',todos.filter(esMant),true)}
+function botones(r,modo){
+const ed=el('button','Editar'),del=el('button','Borrar');
+ed.onclick=()=>{if(tab==='historial')cambiar('planta');else if(tab==='histcarros')cambiar('carros');
+if(modo==='dekra'){editd=r.id;dformulario(r);$('dform').scrollIntoView();return}
+if(modo){editm=r.id;mformulario(r);$('mform').scrollIntoView();return}
+edit=r.id;formulario(r);$('form').scrollIntoView()};
+del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
+try{await db.collection(modo==='dekra'?'dekra':coleccion()).doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
+return [ed,del]}
+function tabla(ul,rows,modo){
+const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['prox','Próxima revisión'],['obs','Observaciones']]:modo==='carros'?[['fecha','Fecha'],['carro','Carro'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['km','Km'],['gasolina','Gasolina'],['costo','Costo (₡)'],['taller','Taller'],['prox','Próxima fecha'],['proxkm','Próximo km'],['obs','Observaciones']]:modo?[['fecha','Fecha'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['prox','Próximo mant.']]:[['fecha','Fecha'],['resp','Responsable'],['horas','Horas trabajadas de planta'],['frecarga','Fecha gas recargado'],['recargado','Gas recargado'],['l1','Amperaje (A)'],['obs','Observaciones']];
+const t=el('table',null,modo==='dekra'?'tk':modo==='carros'?'tc':''),h=t.createTHead().insertRow(),body=t.createTBody();
+for(const [,n] of [...cols,['','Acciones']])h.append(el('th',n));
+for(const r of rows){const tr=body.insertRow();
+for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='prox'||k==='fmant'||k==='frecarga'?fch(r[k]):r[k]||'—'));
+const td=tr.insertCell();td.append(...botones(r,modo))}
+const li=el('li',null,'tw');li.append(t);ul.append(li)}
+const ICO='M3 16v-4l2-5h14l2 5v4zM6 16v3M18 16v3';
+function menu(){const n=$('menu');n.textContent='';
+if(coleccion()!=='carros')return;
+for(const v of ['',...carros()]){const b=el('button');
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(v?ICO:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M15 17l2 2 4-4')+'"/></svg>';
+b.append(el('span',v||'Todos los carros'));
+b.setAttribute('aria-current',v===filtro);
+b.onclick=()=>{filtro=v;editm=null;editd=null;mformulario(v?{carro:v}:{});dformulario(v?{carro:v}:{});pintar()};
+n.append(b)}}
+function mant(){const ul=$('mlist');ul.textContent='';
+const car=coleccion()==='carros';
+const rows=orden().filter(r=>car?(!filtro||r.carro===filtro):(r.fmant||r.trabajo||r.prox));
+if(!rows.length)ul.append(el('li','Todavía no hay mantenimientos anotados.'));else tabla(ul,rows,car?'carros':true)}
+function dlista(){const ul=$('dlist');ul.textContent='';
+const rows=orden('dekra').filter(r=>!filtro||r.carro===filtro);
+if(!rows.length)ul.append(el('li','Todavía no hay fechas de Dekra CR.'));else tabla(ul,rows,'dekra')}
+function pintar(){if(tab==='config')return;resumen();lista();mant();dlista();menu()}
+function cambiar(t){tab=t;edit=null;editm=null;editd=null;filtro='';
+document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+$('cfg').hidden=t!=='config';
+if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2'])$(i).hidden=true;
+$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
+const T={planta:['Planta eléctrica','Mantenimiento, horas trabajadas, gas y amperaje.'],historial:['Historial de planta','Todos los registros guardados de la planta eléctrica.'],carros:['Carros','Mantenimientos y fechas de Dekra CR de los vehículos.'],histcarros:['Historial de carros','Mantenimientos y fechas de Dekra CR guardados de los vehículos.']}[t];
+$('titulo').textContent=$('crumb').textContent=T[0];$('desc').textContent=T[1];
+document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+const hist=t==='historial'||t==='histcarros';
+$('form').hidden=$('ftitle').hidden=hist||t==='carros';
+$('hbar').hidden=$('list').hidden=$('hbar2').hidden=$('list2').hidden=!hist;
+$('mbox').hidden=hist;$('dbox').hidden=t!=='carros';
+$('hbar').querySelector('h2').textContent=t==='histcarros'?'Historial de mantenimientos':'Historial de revisión';
+$('hbar2').querySelector('h2').textContent=t==='histcarros'?'Historial de Dekra CR':'Historial de mantenimientos';
+if(t==='planta'){formulario();mformulario()}else if(t==='carros'){mformulario();dformulario()}
+pintar()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>cambiar(b.dataset.tab));
+$('filter').onchange=e=>{filtro=e.target.value;lista();menu()};
+$('csv').onclick=async()=>{
+const cols=[...new Set([...campos[coleccion()](),...mcampos[coleccion()]()].map(c=>c.k))];
+const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const txt='\ufeff'+[cols,...orden().map(r=>cols.map(k=>r[k]))].map(f=>f.map(q).join(',')).join('\r\n');
+try{await dl.save({filename:'bitacora-'+coleccion()+'.csv',data:txt})}catch(e){}};
+cambiar('planta');
+function puntos(lineas){const p=[];for(const l of lineas)for(let i=1;i<l.length;i++){const [a,b]=l[i-1],[c,d]=l[i],n=Math.ceil(Math.hypot(c-a,d-b)/9);for(let k=0;k<n;k++)p.push([a+(c-a)*k/n,b+(d-b)*k/n])}return p}
+const rueda=x=>Array.from({length:13},(_,i)=>[x+18*Math.cos(i*Math.PI/6),142+18*Math.sin(i*Math.PI/6)]);
+const FIG={planta:puntos([[[145,10],[75,110],[125,110],[105,190],[190,80],[135,80],[145,10]]]),
+carros:puntos([[[52,142],[25,142],[25,100],[65,92],[90,55],[175,55],[205,92],[238,100],[238,142],[212,142]],[[88,142],[176,142]],[[65,92],[205,92]],rueda(70),rueda(194)])};
+const cx=$('fx').getContext('2d'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const motas=Array.from({length:130},()=>({x:Math.random()*260,y:Math.random()*200,f:Math.random()*6.3,r:1.8+Math.random()*1.8}));
+let encima=false,sep=0;
+$('fx').onpointerenter=()=>{encima=true;if(quieto){sep=1;animar(0)}};
+$('fx').onpointerleave=$('fx').onpointercancel=()=>{encima=false;if(quieto){sep=0;animar(0)}};
+function animar(t){
+if(!quieto)sep+=((encima?1:0)-sep)*.12;
+const fig=FIG[coleccion()]||FIG.carros,s=quieto?1:Math.max(0,Math.min(1,.5+1.3*Math.sin(t/900))),k=s*s*(3-2*s)*(1-sep);
+cx.clearRect(0,0,260,200);
+motas.forEach((m,i)=>{const [x,y]=fig[i%fig.length],lx=m.x+12*Math.sin(t/700+m.f),ly=m.y+12*Math.cos(t/800+m.f);
+cx.fillStyle=['#ffe13a','#ffffff','#6cc0e0'][i%5<2?0:i%5<4?1:2];
+cx.beginPath();cx.arc(lx+(x-lx)*k,ly+(y-ly)*k,m.r,0,6.3);cx.fill()});
+if(!quieto)requestAnimationFrame(animar)}
+const ADMIN='crodriguez@vinet.co.cr';
+let rol='sin';
+function ponerRol(r,texto){rol=r;document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
+$('tcfg').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;if(tab==='config'&&r!=='admin')cambiar('planta')}
+function acceso(mail){
+const admin=mail===ADMIN;
+if(admin)ponerRol('admin');
+db.collection('accesos').onSnapshot(s=>{const lista=s.docs.map(d=>({...d.data(),correo:d.id}));pintarAccesos(lista);
+if(admin)return;
+const yo=lista.find(a=>a.correo===mail);
+ponerRol(yo?(yo.rol==='editor'?'editor':'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
+const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
+function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
+ul.append(el('li',ADMIN+' · Administrador'));
+for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
+b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}try{await db.collection('accesos').doc(a.correo).delete();$('amsg').textContent='Acceso quitado.'}catch(e){errAcc()}};
+li.append(el('span',a.correo+' · '+(a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);ul.append(li)}}
+$('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
+if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
+btn.disabled=true;$('amsg').textContent='Enviando…';
+const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname}});
+btn.disabled=false;
+if(error||data?.error)return errAcc('No se pudo enviar la invitación. '+(data?.error||''));
+f.reset();$('amsg').textContent='Invitación enviada a '+correo+'.'};
+document.body.classList.add('sin');
+animar(0);
+if(quieto)document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>animar(0)));
+(async()=>{
+const SB_URL='PEGUE_AQUI_LA_URL_DE_SUPABASE',SB_KEY='PEGUE_AQUI_LA_CLAVE_ANON';
+const lg=$('login'),lm=$('lmsg');lg.hidden=false;
+if(SB_URL.startsWith('PEGUE')){lm.textContent='Falta configurar Supabase (vea el LEEME).';return}
+sb=supabase.createClient(SB_URL,SB_KEY);
+const col=c=>({
+doc:id=>({
+set:async r=>{const {error}=await sb.from(c).upsert({id,d:r});if(error)throw error},
+update:async r=>{const {data:x,error:e0}=await sb.from(c).select('d').eq('id',id).single();if(e0)throw e0;const {error}=await sb.from(c).update({d:{...x.d,...r}}).eq('id',id);if(error)throw error},
+delete:async()=>{const {error}=await sb.from(c).delete().eq('id',id);if(error)throw error}}),
+onSnapshot:(ok,bad)=>{const load=async()=>{const {data,error}=await sb.from(c).select('id,d');if(error)return bad(error);ok({docs:data.map(x=>({id:x.id,data:()=>x.d}))})};load();sb.channel('rt-'+c).on('postgres_changes',{event:'*',schema:'public',table:c},load).subscribe()}});
+function arrancar(session){
+lg.hidden=true;$('salir').hidden=false;
+db={collection:col};
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}};
+$('csv').hidden=false;
+acceso((session.user.email||'').toLowerCase());
+for(const c of ['planta','carros','dekra'])db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));$('msg').textContent='';if(c===coleccion()||(c==='dekra'&&(tab==='carros'||tab==='histcarros')))pintar()},()=>$('msg').textContent='No se pudieron cargar los registros. Vuelva a abrir la página.')}
+$('salir').onclick=async()=>{await sb.auth.signOut();location.reload()};
+const hash=location.hash,crear=/type=(invite|recovery)/.test(hash);
+if(/error_description/.test(hash))lm.textContent='El enlace venció o ya se usó. Pida una nueva invitación o use "Olvidé mi contraseña".';
+const {data:{session}}=await sb.auth.getSession();
+const mostrar=id=>{for(const f of ['lform','cform','rform'])$(f).hidden=f!==id};
+if(session&&crear){mostrar('cform');return $('cform').onsubmit=async e=>{e.preventDefault();const p=e.target.p1.value;
+if(p.length<8)return lm.textContent='La contraseña debe tener al menos 8 caracteres.';
+if(p!==e.target.p2.value)return lm.textContent='Las contraseñas no coinciden.';
+const {error}=await sb.auth.updateUser({password:p});
+if(error)return lm.textContent='No se pudo guardar la contraseña. '+error.message;
+history.replaceState(null,'',location.pathname);arrancar(session)}}
+if(session){history.replaceState(null,'',location.pathname);return arrancar(session)}
+mostrar('lform');
+$('lform').onsubmit=async e=>{e.preventDefault();lm.textContent='Ingresando…';
+const {data,error}=await sb.auth.signInWithPassword({email:e.target.correo.value.trim(),password:e.target.clave.value});
+if(error)return lm.textContent='Correo o contraseña incorrectos.';
+lm.textContent='';arrancar(data.session)};
+$('olvide').onclick=()=>{mostrar('rform');lm.textContent=''};
+$('volver').onclick=()=>{mostrar('lform');lm.textContent=''};
+$('rform').onsubmit=async e=>{e.preventDefault();
+await sb.auth.resetPasswordForEmail(e.target.correo.value.trim(),{redirectTo:location.origin+location.pathname});
+lm.textContent='Si el correo tiene acceso, recibirá un enlace para crear una nueva contraseña.'};
+})();
+</script>
+</body>
+</html>
