@@ -146,6 +146,32 @@ aside>*:not(#net){position:relative;z-index:1}
 nav button{background:#072f46eb;border-left:3px solid #ffffff40;margin-bottom:5px}
 nav button:hover{background:#0b4261f5}
 nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
+#bot{position:fixed;right:18px;bottom:18px;z-index:40}
+#botbtn{width:58px;height:58px;padding:0;border-radius:50%;background:linear-gradient(135deg,#3563ad,#0c7c86);border:2px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px #0006;animation:botp 2.6s ease-out infinite}
+#botbtn{overflow:hidden}
+#botbtn svg{width:50px;height:50px;margin-top:6px}
+#botbtn:hover svg{animation:botb .5s ease-in-out 2}
+.ojo{transform-box:fill-box;transform-origin:center;animation:parp 4s infinite}
+@keyframes parp{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes botb{50%{transform:translateY(-4px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.ojo,#botbtn:hover svg{animation:none}}
+@keyframes botp{0%{box-shadow:0 6px 20px #0006,0 0 0 0 #3563adaa}100%{box-shadow:0 6px 20px #0006,0 0 0 18px #3563ad00}}
+@media(prefers-reduced-motion:reduce){#botbtn{animation:none}}
+#botpanel{position:absolute;right:0;bottom:70px;width:min(370px,calc(100vw - 36px));height:min(540px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0006;overflow:hidden}
+.bothead{display:flex;gap:10px;align-items:center;background:linear-gradient(100deg,#0b1a33,#142a50);color:#fff;padding:12px 14px}
+.bothead small{display:block;color:#9fd8ee;font-size:.72rem}
+.botav{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff22;flex:none}
+.botav{overflow:hidden;background:#ffffff30}
+.botav svg{width:38px;height:38px;margin-top:6px}
+#botx{margin-left:auto;width:auto;padding:0 8px;font-size:1.6rem;line-height:1;background:none;border:0;color:#fff}
+#botmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.bm{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.4}
+.bm.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+.bm.user{background:#3563ad;color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+#botchips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line);max-height:100px;overflow:auto;background:var(--card)}
+#botchips button{padding:4px 10px;border-radius:999px;font-size:.76rem;background:var(--bg)}
+#botform{display:flex;gap:6px;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card)}
+#botform input{flex:1;min-width:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -156,6 +182,10 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
 <div id="aviso" role="alertdialog" aria-modal="true" aria-labelledby="avtit" aria-describedby="avsub" hidden><div class="avbox"><div class="avhead"><span class="avico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div><h2 id="avtit">¡Alerta de mantenimiento!</h2><p id="avsub"></p></div></div><div id="avlist"></div><div class="avbtn"><button type="button" id="avver" class="primary">Ver detalle</button><button type="button" id="avcerrar">Cerrar</button></div></div></div>
+<div id="bot" hidden><button type="button" id="botbtn" aria-label="Abrir asistente" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></button>
+<div id="botpanel" role="dialog" aria-label="Asistente de bitácoras" hidden><div class="bothead"><span class="botav"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></span><div><b>Asistente vinet.</b><small>Su piloto de bitácoras</small></div><button type="button" id="botx" aria-label="Cerrar asistente">×</button></div>
+<div id="botmsgs" aria-live="polite"></div><div id="botchips"></div>
+<form id="botform"><input id="botin" placeholder="Escriba su pregunta…" autocomplete="off" maxlength="200" aria-label="Pregunta"><button class="primary">Enviar</button></form></div></div>
 <div class="app">
 <aside>
 <canvas id="net" aria-hidden="true"></canvas>
@@ -407,9 +437,60 @@ medir();new ResizeObserver(medir).observe(as);
 as.addEventListener('pointermove',e=>{const r=as.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
 as.addEventListener('pointerleave',()=>{mx=my=-999});
 if(!calma){raf=requestAnimationFrame(bucle);document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(bucle)})}})();
+const sinAc=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const sinSim=x=>sinAc(x).replace(/[^a-z0-9]/g,'');
+const ultReg=(arr,k)=>[...arr].sort((a,b)=>((b.fecha||'')+b.id).localeCompare((a.fecha||'')+a.id)).find(x=>!k||x[k]);
+function cuando(f){const d=Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);return fch(f)+' ('+(d<0?'venció hace '+(-d)+(d===-1?' día':' días'):d===0?'es hoy':'faltan '+d+(d===1?' día':' días'))+')'}
+function infoCarro(n){const rs=data.carros.filter(x=>x.carro===n),m=ultReg(rs,'prox'),k=ultReg(rs,'km'),d=ultReg(data.dekra.filter(x=>x.carro===n),'prox'),l=ultReg(rs);
+if(!rs.length&&!d)return n+': todavía no hay registros.';
+return [n,'• Próximo mantenimiento: '+(m?cuando(m.prox)+(m.proxkm?', a los '+m.proxkm+' km':''):'sin fecha anotada'),
+'• Último km de mantenimiento: '+(k?k.km+' km ('+fch(k.fecha)+')':'sin dato'),
+'• Próxima revisión Dekra CR: '+(d?cuando(d.prox):'sin fecha anotada'),
+l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):''].filter(Boolean).join('\n')}
+function infoPlanta(){const m=ultReg(data.planta,'prox'),a=ultReg(data.planta,'l1'),g=ultReg(data.planta,'frecarga')||ultReg(data.planta,'recargado'),l=ultReg(data.planta);
+if(!data.planta.length)return 'Planta eléctrica: todavía no hay registros.';
+return ['Planta eléctrica','• Próximo mantenimiento: '+(m?cuando(m.prox):'sin fecha anotada'),
+'• Último amperaje: '+(a?a.l1+' A ('+fch(a.fecha)+')':'sin dato'),
+'• Gas: '+(g?(g.frecarga?'última recarga '+fch(g.frecarga):g.recargado)+' (registro del '+fch(g.fecha)+')':'sin dato'),
+l?'• Último registro: '+fch(l.fecha)+(l.resp?' por '+l.resp:''):''].filter(Boolean).join('\n')}
+function lineas(l){return l.map(x=>'• '+x.eq+' · '+x.tipo+(x.det?' ('+x.det+')':'')+': '+cuando(x.f)).join('\n')}
+function respuesta(q){
+if(!(cargado.planta&&cargado.carros&&cargado.dekra))return 'Todavía estoy cargando los datos. Intente de nuevo en unos segundos.';
+const t=sinAc(q),has=(...w)=>w.some(x=>t.includes(x)),fl=filasProximos().filter(x=>x.d!=null);
+const nombres=[...new Set(['ACC-280','CL349879',...carros()])],car=nombres.find(n=>sinSim(q).includes(sinSim(n)));
+if(has('gracias'))return 'Con gusto. Aquí estoy si necesita algo más.';
+if(has('ayuda','que puedes','que sabes','opciones')||(t.trim().length<4))return 'Puedo decirle:\n• Qué mantenimientos vencen pronto o están vencidos\n• El estado de la planta eléctrica (amperaje, gas, mantenimiento)\n• El estado de cada carro y su revisión Dekra CR\n• Cómo agregar registros, descargar el CSV o cerrar sesión\n\nPregunte, por ejemplo: "¿Qué vence pronto?" o "Estado de ACC-280".';
+if(has('hola','buenas','buenos dias','buenas tardes','buenas noches')&&t.length<30)return '¡Hola! Soy el asistente de las bitácoras. Pregúnteme por los próximos mantenimientos, la planta o los carros.';
+if(has('vencid','atrasad'))return (l=>l.length?'Hay '+l.length+' vencido'+(l.length===1?'':'s')+':\n'+lineas(l):'No hay nada vencido por ahora.')(fl.filter(x=>x.d<0));
+if(car&&!has('como'))return infoCarro(car);
+if(has('dekra','riteve','revision tecnica')){const l=fl.filter(x=>x.tipo==='Dekra CR');return l.length?'Revisiones Dekra CR:\n'+lineas(l):'No hay fechas de Dekra CR anotadas.'}
+if(has('planta','amper','gas','electrica')&&!has('como'))return infoPlanta();
+if(has('carro','vehiculo','auto')&&!has('como'))return nombres.map(infoCarro).join('\n\n');
+if(has('proxim','vence','venc','siguiente','pendiente','mantenimiento','alerta','aviso')&&!has('como')){const l=fl.filter(x=>x.d<=DIAS_AVISO);
+if(l.length)return 'En los próximos '+DIAS_AVISO+' días (o ya vencidos):\n'+lineas(l);
+const n=fl.find(x=>x.d>=0);return 'No hay nada vencido ni por vencer en los próximos '+DIAS_AVISO+' días.'+(n?'\nLo siguiente es:\n'+lineas([n]):'')}
+if(has('cuantos','cantidad','total'))return 'Hay '+data.planta.length+' registro'+(data.planta.length===1?'':'s')+' de planta, '+data.carros.length+' de carros y '+data.dekra.length+' de Dekra CR.';
+if(has('csv','descargar','exportar','excel'))return 'En Historial planta o Historial carros está el botón "Descargar CSV".';
+if(has('cerrar sesion','salir','logout'))return 'Presione el círculo con su inicial, arriba a la derecha, y elija "Cerrar sesión".';
+if(has('contrasena','clave','password'))return 'Para cambiarla, cierre sesión desde el círculo de arriba a la derecha y use "Olvidé mi contraseña" en la pantalla de ingreso. Si es su primer ingreso con una contraseña temporal, la página le pide crear la nueva.';
+if(has('invitar','usuario','acceso','permiso','administrador'))return rol==='admin'?'Presione el círculo con su inicial → Configuración. Escriba el correo y el permiso. Marque la casilla si quiere crear la cuenta con una contraseña temporal, sin enviar correo. Con "Quitar" se elimina la cuenta.':'Los accesos los maneja el administrador ('+ADMIN+'). Pídale que lo agregue.';
+if(has('editar','borrar','eliminar','corregir'))return 'En los historiales o en la tabla de mantenimientos use "Editar" para corregir un registro o "Borrar" (pide confirmar) para eliminarlo.';
+if(has('agregar','anotar','registrar','registro','guardar','nuevo','como'))return 'En Planta eléctrica llene el formulario y presione "Guardar registro" o "Guardar mantenimiento". En Carros elija el carro y complete el mantenimiento o la fecha de Dekra CR. Todo queda en los historiales.';
+if(has('fecha','hoy','dia es'))return 'Hoy es '+fch(hoy())+'.';
+return 'No estoy seguro de haber entendido. Puedo ayudarle con mantenimientos, la planta, los carros y Dekra CR. Escriba "ayuda" para ver ejemplos.'}
+function botMsg(txt,quien){const m=el('div',txt,'bm '+quien);$('botmsgs').append(m);$('botmsgs').scrollTop=$('botmsgs').scrollHeight}
+function botPreguntar(q){q=q.trim();if(!q)return;botMsg(q,'user');setTimeout(()=>botMsg(respuesta(q),'bot'),300)}
+function botChips(){const c=$('botchips');c.textContent='';
+for(const q of ['¿Qué vence pronto?','¿Hay algo vencido?','Estado de la planta',...[...new Set(['ACC-280','CL349879',...carros()])].slice(0,4).map(n=>'Estado de '+n),'¿Cómo agrego un registro?']){const b=el('button',q);b.type='button';b.onclick=()=>botPreguntar(q);c.append(b)}}
+function botAbrir(ab){const p=$('botpanel');p.hidden=!ab;$('botbtn').setAttribute('aria-expanded',String(ab));
+if(ab){if(!$('botmsgs').children.length)botMsg('¡Hola! Soy su piloto de bitácoras 🏁 Respondo con los datos registrados. Elija una opción o escriba su pregunta.','bot');botChips();$('botin').focus()}}
+$('botbtn').onclick=()=>botAbrir($('botpanel').hidden);
+$('botx').onclick=()=>botAbrir(false);
+$('botform').onsubmit=e=>{e.preventDefault();const i=$('botin');botPreguntar(i.value);i.value=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('botpanel').hidden&&$('aviso').hidden)botAbrir(false)});
 const ADMIN='crodriguez@vinet.co.cr';
 let rol='sin',yoMail='',avisado=false;const cargado={};
-function ponerRol(r,texto){rol=r;setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
+function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
 const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta')}
 function acceso(mail){
