@@ -117,6 +117,15 @@ body.lector form:not(#aform),body.lector #ftitle,body.lector table button{displa
 .a{color:#b26a00;font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .a{color:#f5b942}}
 #psum{font-weight:600;margin:16px 0 8px}
+aside{position:relative;overflow:hidden}
+aside::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%);animation:rejilla 14s linear infinite}
+#net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+aside>*:not(#net){position:relative;z-index:1}
+.tabs [aria-selected=true]{animation:pulso 3s ease-in-out infinite}
+.logo span{text-shadow:0 0 12px #6cc0e0aa}
+@keyframes rejilla{to{background-position:0 26px,26px 0}}
+@keyframes pulso{0%,100%{box-shadow:0 0 10px #ffffff30}50%{box-shadow:0 0 22px #6cc0e0aa}}
+@media(prefers-reduced-motion:reduce){aside::before,.tabs [aria-selected=true]{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -128,6 +137,7 @@ body.lector form:not(#aform),body.lector #ftitle,body.lector table button{displa
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
 <div class="app">
 <aside>
+<canvas id="net" aria-hidden="true"></canvas>
 <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAAAgCAYAAACM2F8WAAAF3UlEQVR4nO1ZbWiWVRi+tmbhMlnWysZWBhIqslhuzNFMJSUqKILEyAZZsbCiHwuqH5aRIH1oH9jXFgZaEmukaGWpOJtrBZHmRtlcc6RpTDHblltuTK5+nOflvXe/93ne5117fhi74MB77uv+OvdzzvOcc94skhhHKJoAzI+qnB1jIv8HHANwC4CfohrEWdCNAA4C+B7AYzHGiQu1AIqC3zOjGuXEkwv2A7hJ9MsATADwZkzxxhpzAFSL/ttRDbNieodaTusAPBpHsBjQBeB60c+KahjXkn/GkL0aU6yxxusYWczvMjGOa4YCwGwApQD6ATTEFWSMkQfgOIBLhWwFgPeiOoizoBcingbwspJNADAc1cF4QUdCF+NLAHdk4mB8H5rENkOWUTGBsSlonvJzG9yTTrTSMYgxGsyA2wdTtRpDNxfAXUq2fTRBZSFKAAzAfURuiGhfDuAIkkezPAD1SucB1V8E4DCAHwBMzyDXqFgOoB3ALwBuNPh1SB3fSkOvEO5j2ghgL4DNANamjU4y0T5hEjVC7mu5JE8H+hWB7GGm4kllJ/FuiP+1Qm9HhHxAcqcR30JDoJ9NsjGiTQIvhOUgO93C6KkIye8LdM8IWZORQIXgVytup+E3m+S3nsFMDslni8emneSLJPuFrJVkEckhj43EIZKrSC4OiW0WVOK+NIb1QnerxwdJnlN2+xW/wfDtKwzpim3l0+zR3x3w+UpeS1fQ4ZBY6z2xIhW0WDlbGGK0UOnOD+RLjaQ+E3bX0BVY4kHl+7WQAR735GPFJd3DS+jUKK4wkC837DZ54mRU0EeU01khRl1C75SQHzCSmyn4JQYv/b5i8BL6XZxoRwzddsFfqbjTgqtnKnyrIKOCviEcDpO8ymPwlgq+SnAaJ5Xtx4rvElyVYa9h5XOPR7dS6PymuGcF16Y4uaL+U0H3CKdnSeYYygtU8GG69xBITjMGtUbZ6+W+OpBXG7YaxzwDGDB0mwW/SXFDJCcFXAHJQcU/74mTcUE7hdM/Pcp7VfAWwVkzrFjwetmRbtt1q5J10z1QjTojn9mGHklODfgnDK5K2Fca/DwjTkYtsbG/TGxN+43t6jwAC5TsffFb32gfBtAm+npzD7jDwA7RbwYwFcBZQ7fJkD1kyFoBdANYDGC94j4C8KHoFyEVzYYsMwSV7RVPqdOovNyjkmSf4jcr/iXFt3pmUwI9TM6sToOXe9lEazD07iQ5nan7ywMR7HsNnVHN0CwAF4kaD6ma1wK4WslWqP61ql+n+tPSPNcVcDMLAPoUNwg34zWuMGRlAH6Fu3JLoAMj/45JoEL1G9PkGA0kL1dPVM7QRcYsOGQ8mROC71dcgeFDYqvS36X4o57Z0JLGL+k+UFkee72pX+LR0+1mkiU+PhvAdeqJ5ovfnxvPYJ0hkzNYz6ZZaZ7pctXvUP0ej935NH6/hnv3+y58td+v0vgD3AXJN2EK2XADGBSyyQDWAPgDwCVK/yiADUo2BSNfGf8oflJI/DqkDux31bc+kgDwlyFrA/Ac3G3SwpC4QOoH6O80+g0A7oe7efrRqxVM1Z4Iy4dMfjhky1U68uWeQ7cN88FaNrcrnVaP3kal1+LR87VlEXIByXKS5yPogUzuQ3eHDDqBlSGO9LFzK8kvgt9n6N67EoMkS0P8yZuhXpITFV+tBpnAUqV3MV1BrJPfdGVbrPhCku8IfpgjT2AgOZfJo3gXyXJJhGF7yOBB/xGQJO+l+zDIU83dafzpI2473X3tLqZu4TQO0t1Y7WVydWzzxNkn7E7THUDKgvHqU9Qyw/640umV5KeeBLd4ktGtSgU4RfJxwU+hu/XJi+hPJ6vREQzSuhzRqPbEyGdq4TR66V5DUXLs1QpyZpxk+ntRq1XQLbMJo7CVrYBuZkqcI/kBR1725tC9jvqU7gDdvad3ixO0Eib/edDYE+Ths53D5Co4QXLuhfA38gwAEwH8jNRDh4UcZPA/usAOAJVwO59uuMPG7kyd/AuU4Igyb1xV8gAAAABJRU5ErkJggg==" alt="vinet."><span>BITÁCORA</span></div>
 <div class="tabs" role="tablist">
 <button role="tab" data-tab="planta"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Planta eléctrica</button>
@@ -338,6 +348,22 @@ motas.forEach((m,i)=>{const [x,y]=fig[i%fig.length],lx=m.x+12*Math.sin(t/700+m.f
 cx.fillStyle=['#ffe13a','#ffffff','#6cc0e0'][i%5<2?0:i%5<4?1:2];
 cx.beginPath();cx.arc(lx+(x-lx)*k,ly+(y-ly)*k,m.r,0,6.3);cx.fill()});
 if(!quieto)requestAnimationFrame(animar)}
+(function(){const cv=$('net'),c=cv.getContext('2d'),as=cv.parentElement,calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,H=0,N=[],mx=-999,my=-999,raf=0;
+function medir(){const r=as.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);
+const n=Math.max(14,Math.min(70,Math.round(W*H/9000)));while(N.length<n)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:1+Math.random()*1.4,a:Math.random()>.85});N.length=n;for(const p of N){p.x=Math.min(p.x,W);p.y=Math.min(p.y,H)}if(calma)dibujar(0)}
+function dibujar(t){c.clearRect(0,0,W,H);
+const y=((t/45)%(H+160))-80,g=c.createLinearGradient(0,y-60,0,y+60);g.addColorStop(0,'rgba(108,192,224,0)');g.addColorStop(.5,'rgba(108,192,224,.16)');g.addColorStop(1,'rgba(108,192,224,0)');c.fillStyle=g;c.fillRect(0,y-60,W,120);
+if(!calma)for(const p of N){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+c.lineWidth=1;
+for(let i=0;i<N.length;i++){const a=N[i];for(let j=i+1;j<N.length;j++){const b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<95){c.strokeStyle='rgba(190,240,255,'+(.3*(1-d/95))+')';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
+const dm=Math.hypot(a.x-mx,a.y-my);if(dm<130){c.strokeStyle='rgba(255,225,58,'+(.6*(1-dm/130))+')';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(mx,my);c.stroke()}}
+for(const p of N){const pl=.6+.4*Math.sin(t/600+p.x);c.fillStyle=p.a?'rgba(255,225,58,'+(.9*pl)+')':'rgba(255,255,255,'+(.75*pl)+')';c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}}
+function bucle(t){dibujar(t);raf=requestAnimationFrame(bucle)}
+medir();new ResizeObserver(medir).observe(as);
+as.addEventListener('pointermove',e=>{const r=as.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+as.addEventListener('pointerleave',()=>{mx=my=-999});
+if(!calma){raf=requestAnimationFrame(bucle);document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(bucle)})}})();
 const ADMIN='crodriguez@vinet.co.cr';
 let rol='sin',yoMail='';
 function ponerRol(r,texto){rol=r;document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
