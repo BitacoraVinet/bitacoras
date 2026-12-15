@@ -156,7 +156,7 @@ const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const SN=['','Sí','No'];
 const CAR=['','ACC-280','CL349879'];
 const campos={
-planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('horas','Horas trabajadas de planta','number'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area')],
+planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area')],
 carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje','number'),F('gasolina','Nivel de gasolina','select',{o:['','1/4','2/4','3/4','4/4']}),F('costo','Costo (₡)','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
 const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area')];
 const mcampos={
@@ -216,7 +216,7 @@ box(n,r?fch(r.prox):'—',r?(r.prox<hoy()?'Mantenimiento vencido. ':'Próximo ma
 const d=orden('dekra').find(x=>x.carro===n&&x.prox);
 box('Dekra '+n,d?fch(d.prox):'—',d?(d.prox<hoy()?'Revisión vencida. ':'Próxima revisión. ')+'Última: '+fch(d.fecha):'Sin fechas de Dekra')}}}
 const esMant=r=>!!(r.fmant||r.trabajo||r.prox||r.proxkm);
-const esRev=r=>['resp','horas','frecarga','recargado','l1','obs'].some(k=>r[k])||!esMant(r);
+const esRev=r=>['resp','frecarga','recargado','l1','obs'].some(k=>r[k])||!esMant(r);
 function lista(){
 const sel=$('filter'),esP=coleccion()!=='carros';sel.hidden=esP;
 if(!esP){const ops=carros();sel.textContent='';sel.add(new Option('Todos',''));ops.forEach(o=>sel.add(new Option(o,o)));
@@ -237,7 +237,7 @@ del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar 
 try{await db.collection(modo==='dekra'?'dekra':coleccion()).doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
 return [ed,del]}
 function tabla(ul,rows,modo){
-const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['prox','Próxima revisión'],['obs','Observaciones']]:modo==='carros'?[['fecha','Fecha'],['carro','Carro'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['km','Km'],['gasolina','Gasolina'],['costo','Costo (₡)'],['taller','Taller'],['prox','Próxima fecha'],['proxkm','Próximo km'],['obs','Observaciones']]:modo?[['fecha','Fecha'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['prox','Próximo mant.']]:[['fecha','Fecha'],['resp','Responsable'],['horas','Horas trabajadas de planta'],['frecarga','Fecha gas recargado'],['recargado','Gas recargado'],['l1','Amperaje (A)'],['obs','Observaciones']];
+const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['prox','Próxima revisión'],['obs','Observaciones']]:modo==='carros'?[['fecha','Fecha'],['carro','Carro'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['km','Km'],['gasolina','Gasolina'],['costo','Costo (₡)'],['taller','Taller'],['prox','Próxima fecha'],['proxkm','Próximo km'],['obs','Observaciones']]:modo?[['fecha','Fecha'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['prox','Próximo mant.']]:[['fecha','Fecha'],['resp','Responsable'],['frecarga','Fecha gas recargado'],['recargado','Gas recargado'],['l1','Amperaje (A)'],['obs','Observaciones']];
 const t=el('table',null,modo==='dekra'?'tk':modo==='carros'?'tc':''),h=t.createTHead().insertRow(),body=t.createTBody();
 for(const [,n] of [...cols,['','Acciones']])h.append(el('th',n));
 for(const r of rows){const tr=body.insertRow();
@@ -266,7 +266,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected
 $('cfg').hidden=t!=='config';
 if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
-const T={planta:['Planta eléctrica','Mantenimiento, horas trabajadas, gas y amperaje.'],historial:['Historial de planta','Todos los registros guardados de la planta eléctrica.'],carros:['Carros','Mantenimientos y fechas de Dekra CR de los vehículos.'],histcarros:['Historial de carros','Mantenimientos y fechas de Dekra CR guardados de los vehículos.']}[t];
+const T={planta:['Planta eléctrica','Mantenimiento, gas y amperaje.'],historial:['Historial de planta','Todos los registros guardados de la planta eléctrica.'],carros:['Carros','Mantenimientos y fechas de Dekra CR de los vehículos.'],histcarros:['Historial de carros','Mantenimientos y fechas de Dekra CR guardados de los vehículos.']}[t];
 $('titulo').textContent=$('crumb').textContent=T[0];$('desc').textContent=T[1];
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
 const hist=t==='historial'||t==='histcarros';
