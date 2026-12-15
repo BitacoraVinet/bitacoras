@@ -126,6 +126,26 @@ aside>*:not(#net){position:relative;z-index:1}
 @keyframes rejilla{to{background-position:0 26px,26px 0}}
 @keyframes pulso{0%,100%{box-shadow:0 0 10px #ffffff30}50%{box-shadow:0 0 22px #6cc0e0aa}}
 @media(prefers-reduced-motion:reduce){aside::before,.tabs [aria-selected=true]{animation:none}}
+#aviso{position:fixed;inset:0;z-index:60;background:#0b1a33cc;display:grid;place-items:center;padding:16px;overflow:auto}
+.avbox{width:min(520px,100%);background:var(--card);border:2px solid var(--bad);border-radius:14px;padding:0 0 20px;box-shadow:0 0 0 6px #b3261e33,0 20px 50px #0009;overflow:hidden;animation:avent .35s cubic-bezier(.2,1.4,.4,1)}
+.avhead{display:flex;gap:14px;align-items:center;background:linear-gradient(100deg,#b3261e,#d9480f);color:#fff;padding:16px 22px;margin-bottom:12px}
+.avhead h2{margin:0;font-size:1.25rem;color:#fff}
+#avsub{margin:2px 0 0;color:#ffe9e4;font-size:.9rem}
+.avico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#ffffff2e;animation:avpulso 1.6s ease-out infinite}
+.avico svg{width:26px;height:26px}
+#avlist,.avbtn{padding:0 22px}
+@keyframes avent{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes avpulso{0%{box-shadow:0 0 0 0 #ffffffaa}100%{box-shadow:0 0 0 16px #ffffff00}}
+@media(prefers-reduced-motion:reduce){.avbox,.avico{animation:none}}
+.avit{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.avit small{display:block;color:var(--mute)}
+.avbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.tabs button,.tabs [aria-selected=true]{background:#072f46eb;border:1px solid #ffffff4d;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tabs button:hover{background:#0b4261f5}
+.tabs [aria-selected=true]{background:#1d73a0;border-color:#c9f2ff}
+nav button{background:#072f46eb;border-left:3px solid #ffffff40;margin-bottom:5px}
+nav button:hover{background:#0b4261f5}
+nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -135,6 +155,7 @@ aside>*:not(#net){position:relative;z-index:1}
 <form id="cform" hidden><h1>Cree su contraseña</h1><label>Nueva contraseña (mínimo 8)<input name="p1" type="password" autocomplete="new-password" required></label><label>Repita la contraseña<input name="p2" type="password" autocomplete="new-password" required></label><button class="primary">Guardar e ingresar</button></form>
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
+<div id="aviso" role="alertdialog" aria-modal="true" aria-labelledby="avtit" aria-describedby="avsub" hidden><div class="avbox"><div class="avhead"><span class="avico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div><h2 id="avtit">¡Alerta de mantenimiento!</h2><p id="avsub"></p></div></div><div id="avlist"></div><div class="avbtn"><button type="button" id="avver" class="primary">Ver detalle</button><button type="button" id="avcerrar">Cerrar</button></div></div></div>
 <div class="app">
 <aside>
 <canvas id="net" aria-hidden="true"></canvas>
@@ -284,7 +305,9 @@ if(!rows.length)ul.append(el('li','Todavía no hay mantenimientos anotados.'));e
 function dlista(){const ul=$('dlist');ul.textContent='';
 const rows=orden('dekra').filter(r=>!filtro||r.carro===filtro);
 if(!rows.length)ul.append(el('li','Todavía no hay fechas de Dekra CR.'));else tabla(ul,rows,'dekra')}
-function proximos(){const box=$('plist');box.textContent='';
+const DIAS_AVISO=25;
+const estadoProx=x=>x.d==null?['Sin fecha anotada','']:x.d<0?['Vencido hace '+(-x.d)+(x.d===-1?' día':' días'),'v']:x.d===0?['Es hoy','a']:['En '+x.d+(x.d===1?' día':' días'),x.d<=DIAS_AVISO?'a':''];
+function filasProximos(){
 const ult=(arr,k)=>[...arr].sort((a,b)=>(b.fecha+b.id).localeCompare(a.fecha+a.id)).find(x=>x[k]);
 const filas=[],pl=ult(data.planta,'prox');
 filas.push({eq:'Planta eléctrica',tipo:'Mantenimiento',f:pl?.prox,det:'',u:pl?.fecha});
@@ -295,15 +318,35 @@ filas.push({eq:n,tipo:'Dekra CR',f:d?.prox,det:'',u:d?.fecha})}
 const dia=f=>Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);
 for(const x of filas)x.d=x.f?dia(x.f):null;
 filas.sort((a,b)=>(a.d==null)-(b.d==null)||a.d-b.d);
-const venc=filas.filter(x=>x.d!=null&&x.d<0).length,prox30=filas.filter(x=>x.d!=null&&x.d>=0&&x.d<=30).length;
-$('psum').textContent=venc+' vencido'+(venc===1?'':'s')+' · '+prox30+' en los próximos 30 días';
+return filas}
+function proximos(){const box=$('plist');box.textContent='';
+const filas=filasProximos();
+const venc=filas.filter(x=>x.d!=null&&x.d<0).length,prox30=filas.filter(x=>x.d!=null&&x.d>=0&&x.d<=DIAS_AVISO).length;
+$('psum').textContent=venc+' vencido'+(venc===1?'':'s')+' · '+prox30+' en los próximos '+DIAS_AVISO+' días';
 const t=el('table'),h=t.createTHead().insertRow(),body=t.createTBody();
 for(const n of ['Equipo','Tipo','Fecha próxima','Estado','Detalle','Último registro'])h.append(el('th',n));
 for(const x of filas){const tr=body.insertRow();
 if(x.d!=null&&x.d<0)tr.className='pend';
-const est=x.d==null?['Sin fecha anotada','']:x.d<0?['Vencido hace '+(-x.d)+(x.d===-1?' día':' días'),'v']:x.d===0?['Es hoy','a']:['En '+x.d+(x.d===1?' día':' días'),x.d<=30?'a':''];
+const est=estadoProx(x);
 tr.append(el('td',x.eq),el('td',x.tipo),el('td',fch(x.f)),el('td',est[0],est[1]),el('td',x.det||'—'),el('td',fch(x.u)))}
 const ul=el('ul'),li=el('li',null,'tw');li.append(t);ul.append(li);box.append(ul)}
+function avisoMant(){
+if(avisado||rol==='sin'||!(cargado.planta&&cargado.carros&&cargado.dekra))return;
+const lista=filasProximos().filter(x=>x.d!=null&&x.d<=DIAS_AVISO);
+avisado=true;if(!lista.length)return;
+const venc=lista.filter(x=>x.d<0).length;
+$('avsub').textContent=(venc?venc+' vencido'+(venc===1?'':'s')+' y ':'')+(lista.length-venc)+' por vencer en los próximos '+DIAS_AVISO+' días.';
+const box=$('avlist');box.textContent='';
+for(const x of lista){const e=estadoProx(x),row=el('div',null,'avit'),izq=el('div');
+izq.append(el('b',x.eq+' · '+x.tipo));if(x.det)izq.append(el('small',x.det));
+const der=el('div');der.style.textAlign='right';der.append(el('b',e[0],e[1]),el('small',fch(x.f)));
+row.append(izq,der);box.append(row)}
+$('aviso').hidden=false;$('avcerrar').focus()}
+function cerrarAviso(){$('aviso').hidden=true}
+$('avcerrar').onclick=cerrarAviso;
+$('avver').onclick=()=>{cerrarAviso();cambiar('proximos')};
+$('aviso').addEventListener('click',e=>{if(e.target===$('aviso'))cerrarAviso()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarAviso()});
 function pintar(){if(tab==='config')return;if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
 function cambiar(t){tab=t;edit=null;editm=null;editd=null;filtro='';
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -365,8 +408,8 @@ as.addEventListener('pointermove',e=>{const r=as.getBoundingClientRect();mx=e.cl
 as.addEventListener('pointerleave',()=>{mx=my=-999});
 if(!calma){raf=requestAnimationFrame(bucle);document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(bucle)})}})();
 const ADMIN='crodriguez@vinet.co.cr';
-let rol='sin',yoMail='';
-function ponerRol(r,texto){rol=r;document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
+let rol='sin',yoMail='',avisado=false;const cargado={};
+function ponerRol(r,texto){rol=r;setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
 const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta')}
 function acceso(mail){
@@ -419,7 +462,7 @@ db={collection:col};
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}};
 $('csv').hidden=false;
 acceso((session.user.email||'').toLowerCase());
-for(const c of ['planta','carros','dekra'])db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));$('msg').textContent='';if(tab==='proximos'||c===coleccion()||(c==='dekra'&&(tab==='carros'||tab==='histcarros')))pintar()},()=>$('msg').textContent='No se pudieron cargar los registros. Vuelva a abrir la página.')}
+for(const c of ['planta','carros','dekra'])db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));cargado[c]=true;$('msg').textContent='';if(tab!=='proximos')avisoMant();if(tab==='proximos'||c===coleccion()||(c==='dekra'&&(tab==='carros'||tab==='histcarros')))pintar()},()=>$('msg').textContent='No se pudieron cargar los registros. Vuelva a abrir la página.')}
 $('salir').onclick=async()=>{await sb.auth.signOut();location.reload()};
 const hash=location.hash,crear=/type=(invite|recovery)/.test(hash);
 if(/error_description/.test(hash))lm.textContent='El enlace venció o ya se usó. Pida una nueva invitación o use "Olvidé mi contraseña".';
