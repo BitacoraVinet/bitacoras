@@ -143,8 +143,8 @@ body.lector form:not(#aform),body.lector #ftitle,body.lector table button{displa
 <p id="noacc">Verificando su acceso…</p>
 <div id="cfg" hidden>
 <h2>Accesos de usuarios</h2>
-<p>Escriba el correo y el permiso. Se le enviará una invitación para que cree su contraseña.</p>
-<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="lector">Solo lectura</option></select></label><div class="full"><button class="primary">Enviar invitación</button></div></form>
+<p>Escriba el correo y el permiso. Se le enviará una invitación para que cree su contraseña, o marque la casilla para crear la cuenta con una contraseña temporal que usted le entrega.</p>
+<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full"><button class="primary">Guardar acceso</button></div></form>
 <p id="amsg" role="status"></p>
 <ul id="alist"></ul>
 </div>
@@ -313,20 +313,21 @@ if(admin)ponerRol('admin');
 db.collection('accesos').onSnapshot(s=>{const lista=s.docs.map(d=>({...d.data(),correo:d.id}));pintarAccesos(lista);
 if(admin)return;
 const yo=lista.find(a=>a.correo===mail);
-ponerRol(yo?(yo.rol==='editor'?'editor':'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
+ponerRol(yo?(['admin','editor'].includes(yo.rol)?yo.rol:'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
 const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
 function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
 b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}try{await db.collection('accesos').doc(a.correo).delete();$('amsg').textContent='Acceso quitado.'}catch(e){errAcc()}};
-li.append(el('span',a.correo+' · '+(a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);ul.append(li)}}
+li.append(el('span',a.correo+' · '+(a.rol==='admin'?'Administrador':a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
 btn.disabled=true;$('amsg').textContent='Enviando…';
-const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname}});
+const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=f.temp.checked?Array.from(crypto.getRandomValues(new Uint32Array(12)),n=>A[n%A.length]).join(''):undefined;
+const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname,clave}});
 btn.disabled=false;
-if(error||data?.error)return errAcc('No se pudo enviar la invitación. '+(data?.error||''));
-f.reset();$('amsg').textContent='Invitación enviada a '+correo+'.'};
+if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+(data?.error||''));
+f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta creada para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.'};
 document.body.classList.add('sin');
 animar(0);
 if(quieto)document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>animar(0)));
@@ -353,18 +354,19 @@ const hash=location.hash,crear=/type=(invite|recovery)/.test(hash);
 if(/error_description/.test(hash))lm.textContent='El enlace venció o ya se usó. Pida una nueva invitación o use "Olvidé mi contraseña".';
 const {data:{session}}=await sb.auth.getSession();
 const mostrar=id=>{for(const f of ['lform','cform','rform'])$(f).hidden=f!==id};
-if(session&&crear){mostrar('cform');return $('cform').onsubmit=async e=>{e.preventDefault();const p=e.target.p1.value;
+function formCambio(session){mostrar('cform');lm.textContent='Cree su contraseña nueva para continuar.';$('cform').onsubmit=async e=>{e.preventDefault();const p=e.target.p1.value;
 if(p.length<8)return lm.textContent='La contraseña debe tener al menos 8 caracteres.';
 if(p!==e.target.p2.value)return lm.textContent='Las contraseñas no coinciden.';
-const {error}=await sb.auth.updateUser({password:p});
+const {error}=await sb.auth.updateUser({password:p,data:{cambiar:false}});
 if(error)return lm.textContent='No se pudo guardar la contraseña. '+error.message;
 history.replaceState(null,'',location.pathname);arrancar(session)}}
+if(session&&(crear||session.user.user_metadata?.cambiar===true))return formCambio(session);
 if(session){history.replaceState(null,'',location.pathname);return arrancar(session)}
 mostrar('lform');
 $('lform').onsubmit=async e=>{e.preventDefault();lm.textContent='Ingresando…';
 const {data,error}=await sb.auth.signInWithPassword({email:e.target.correo.value.trim(),password:e.target.clave.value});
 if(error)return lm.textContent='Correo o contraseña incorrectos.';
-lm.textContent='';arrancar(data.session)};
+lm.textContent='';if(data.session.user.user_metadata?.cambiar===true)return formCambio(data.session);arrancar(data.session)};
 $('olvide').onclick=()=>{mostrar('rform');lm.textContent=''};
 $('volver').onclick=()=>{mostrar('lform');lm.textContent=''};
 $('rform').onsubmit=async e=>{e.preventDefault();
