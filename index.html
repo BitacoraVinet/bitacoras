@@ -323,7 +323,7 @@ const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
 function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
-b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}try{await db.collection('accesos').doc(a.correo).delete();$('amsg').textContent='Acceso quitado.'}catch(e){errAcc()}};
+b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+(d?.error||''))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
 li.append(el('span',a.correo+' · '+(a.rol==='admin'?'Administrador':a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
@@ -332,7 +332,7 @@ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=f.temp.
 const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname,clave}});
 btn.disabled=false;
 if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+(data?.error||''));
-f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta creada para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.'};
+f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.'};
 document.body.classList.add('sin');
 animar(0);
 if(quieto)document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>animar(0)));
