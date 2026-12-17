@@ -222,7 +222,7 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 <nav id="menu"></nav>
 </aside>
 <div>
-<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
+<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
 <main>
 <div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
 <div class="stats" id="stats"></div>
@@ -367,8 +367,50 @@ function resumenFiltro(n,t){const on=$('buscar').value.trim()||$('desde').value|
 $('limpiar').onclick=()=>{$('buscar').value=$('desde').value=$('hasta').value='';lista()};
 document.querySelectorAll('.imp').forEach(b=>b.onclick=()=>window.print());
 function bajar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function crc32(u){let crc=-1;for(let i=0;i<u.length;i++){crc^=u[i];for(let k=0;k<8;k++)crc=(crc>>>1)^(0xEDB88320&-(crc&1))}return(crc^-1)>>>0}
+function zipar(fs){const en=new TextEncoder(),P=[],C=[];let off=0;
+const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255);
+for(const [n,t] of fs){const nb=en.encode(n),d=en.encode(t),c=crc32(d),h=[],k=[];
+w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,c);w32(h,d.length);w32(h,d.length);w16(h,nb.length);w16(h,0);
+P.push(Uint8Array.from(h),nb,d);
+w32(k,0x02014b50);w16(k,20);w16(k,20);w16(k,0x0800);w16(k,0);w16(k,0);w16(k,0x21);w32(k,c);w32(k,d.length);w32(k,d.length);w16(k,nb.length);w16(k,0);w16(k,0);w16(k,0);w16(k,0);w32(k,0);w32(k,off);
+C.push(Uint8Array.from(k),nb);off+=h.length+nb.length+d.length}
+const cs=C.reduce((s,x)=>s+x.length,0),e=[];
+w32(e,0x06054b50);w16(e,0);w16(e,0);w16(e,fs.length);w16(e,fs.length);w32(e,cs);w32(e,off);w16(e,0);
+return new Blob([...P,...C,Uint8Array.from(e)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xesc=x=>String(x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xcol=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=((i-m-1)/26)|0}return s};
+function xhoja(cols,rows){
+const serie=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5)+25569:null};
+const ult=xcol(cols.length-1)+(rows.length+1);
+let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'
++cols.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c.w+'" customWidth="1"/>').join('')+'</cols><sheetData><row r="1" ht="32" customHeight="1">'
++cols.map((c,i)=>'<c r="'+xcol(i)+'1" t="inlineStr" s="1"><is><t>'+xesc(c.l)+'</t></is></c>').join('')+'</row>';
+rows.forEach((r,j)=>{x+='<row r="'+(j+2)+'">';
+cols.forEach((c,i)=>{const v=r[c.k],ref=xcol(i)+(j+2);if(v==null||v==='')return;
+const n=c.t==='date'?serie(v):null;
+if(n!=null)x+='<c r="'+ref+'" s="2"><v>'+n+'</v></c>';
+else if(c.t==='number'&&!isNaN(v))x+='<c r="'+ref+'" s="3"><v>'+Number(v)+'</v></c>';
+else x+='<c r="'+ref+'" t="inlineStr" s="4"><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>'});
+x+='</row>'});
+return x+'</sheetData><autoFilter ref="A1:'+ult+'"/></worksheet>'}
+function xlsx(hojas){
+const S=hojas.map(h=>h[0]),ns='http://schemas.openxmlformats.org/';
+const f=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+S.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+ns+'spreadsheetml/2006/main" xmlns:r="'+ns+'officeDocument/2006/relationships"><sheets>'+S.map((n,i)=>'<sheet name="'+xesc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+ns+'package/2006/relationships">'+S.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+ns+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId99" Type="'+ns+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3563AD"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+...hojas.map((h,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',xhoja(h[1],h[2])])];
+return zipar(f)}
+function hojaDe(nombre,cs,rows){const vis=new Set(),c=[];
+for(const x of cs)if(!vis.has(x.k)){vis.add(x.k);c.push(x)}
+c.sort((a,b)=>(a.k==='obs')-(b.k==='obs'));
+return [nombre,c.map(x=>({k:x.k,l:x.l,t:x.t,w:x.k==='obs'?48:Math.min(34,Math.max(13,x.l.length*.9+3))})),rows]}
 $('respaldo').onclick=()=>{$('pmenu').hidden=true;$('avatar').setAttribute('aria-expanded','false');
-bajar('respaldo-bitacoras-'+hoy()+'.json',JSON.stringify({generado:new Date().toISOString(),planta:data.planta,carros:data.carros,dekra:data.dekra},null,1),'application/json')};
+const ord=a=>[...a].sort((x,y)=>(y.fecha||'').localeCompare(x.fecha||''));
+const blob=xlsx([hojaDe('Planta eléctrica',[...campos.planta(),...mcampos.planta()],ord(data.planta)),hojaDe('Carros',[...campos.carros(),...mcampos.carros()],ord(data.carros)),hojaDe('Dekra CR',dcampos(),ord(data.dekra))]);
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-bitacoras-'+hoy()+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 function kpisProx(f){const k=$('kpis');k.textContent='';
 const c=[['k-v','Vencidos',f.filter(x=>x.d!=null&&x.d<0).length],['k-a','Próximos '+DIAS_AVISO+' días',f.filter(x=>x.d!=null&&x.d>=0&&x.d<=DIAS_AVISO).length],['k-o','Al día',f.filter(x=>x.d!=null&&x.d>DIAS_AVISO).length],['k-s','Sin fecha anotada',f.filter(x=>x.d==null).length]];
 for(const [cl,t,n] of c){const e=el('div',null,'kpi '+cl);e.append(el('b',String(n)),el('span',t));k.append(e)}}
