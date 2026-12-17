@@ -186,12 +186,12 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 body,main{background:#fff!important;color:#000!important}.app{display:block!important}main{padding:0!important;max-width:none!important}
 .bar{margin-top:14px}.tw{overflow:visible!important}table{font-size:10px}}
 #bot3d{display:none}
-#bot.ok3d #botbtn{width:150px;height:170px;border-radius:0;background:none;border:0;box-shadow:none;animation:none;overflow:visible;cursor:pointer}
+#bot.ok3d #botbtn{width:96px;height:109px;border-radius:0;background:none;border:0;box-shadow:none;animation:none;overflow:visible;cursor:pointer}
 #bot.ok3d #botbtn svg{display:none}
-#bot.ok3d #bot3d{display:block;width:150px;height:170px;filter:drop-shadow(0 8px 10px #0005)}
+#bot.ok3d #bot3d{display:block;width:96px;height:109px;filter:drop-shadow(0 8px 10px #0005)}
 #bot.ok3d #botbtn:hover svg{animation:none}
 #bot.ok3d #botpanel{left:218px;bottom:0;height:min(540px,calc(100vh - 40px))}
-@media(max-width:700px){#bot.ok3d #botpanel{left:0;bottom:176px;height:min(540px,calc(100vh - 200px))}}
+@media(max-width:700px){#bot.ok3d #botpanel{left:0;bottom:118px;height:min(540px,calc(100vh - 200px))}}
 #bot.ok3d{left:10px;bottom:8px}
 .botav{position:relative}
 .botav img{position:absolute;left:50%;top:50%;width:56px;height:63px;max-width:none;transform:translate(-50%,-50%) translateY(11px)}
@@ -219,7 +219,7 @@ body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block
 </head>
 <body>
 <div id="login" hidden><div class="lbox"><h1>Bitácoras</h1>
-<form id="lform"><label>Correo<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar</button><button type="button" class="link" id="olvide">Olvidé mi contraseña</button></form>
+<form id="lform"><label>Correo<input name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><label class="chk"><input type="checkbox" id="vclave"> Mostrar contraseña</label><button class="primary">Ingresar</button><button type="button" class="link" id="olvide">Olvidé mi contraseña</button></form>
 <form id="cform" hidden><h1>Cree su contraseña</h1><label>Nueva contraseña (mínimo 8)<input name="p1" type="password" autocomplete="new-password" required></label><label>Repita la contraseña<input name="p2" type="password" autocomplete="new-password" required></label><button class="primary">Guardar e ingresar</button></form>
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
@@ -656,7 +656,7 @@ const orb=new T.Group();orb.position.y=-.3;orb.rotation.x=.55;orb.rotation.z=.18
 const oa=mesh(new T.TorusGeometry(1.85,.014,8,120),bas(CY,.45));oa.rotation.x=Math.PI/2;orb.add(oa);
 const sat=mesh(new T.SphereGeometry(.09,14,10),glow(0xffffff,1.5),1.85,0,0);orb.add(sat);
 let mx=0,my=0,hover=false,t0=performance.now();const reducir=matchMedia('(prefers-reduced-motion:reduce)').matches;
-document.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(e.clientX-(b.left+W/2))/450));my=Math.max(-1,Math.min(1,(e.clientY-(b.top+H/3))/450))});
+document.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(e.clientX-(b.left+b.width/2))/450));my=Math.max(-1,Math.min(1,(e.clientY-(b.top+b.height/3))/450))});
 $('botbtn').addEventListener('pointerenter',()=>hover=true);$('botbtn').addEventListener('pointerleave',()=>hover=false);
 function cuadro(now){const t=(now-t0)/1000;
 if(!reducir){root.position.y=Math.sin(t*2)*.1;
@@ -766,7 +766,14 @@ c.append(t);document.body.classList.add('p-blanco');window.print()};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
 cajasSecc($('aseccs'),null);
 
-const ADMIN='crodriguez@vinet.co.cr';
+async function detErr(error,data){
+if(data?.error)return data.error;
+try{const c=error&&error.context;
+if(c&&typeof c.json==='function'){const st=c.status;let m='';try{const j=await c.json();m=j.error||j.message||j.msg||JSON.stringify(j)}catch(e){}
+const pista=st===401?' Pista: en Supabase, Edge Functions → invitar → Details, desactive "Verify JWT with legacy secret" y vuelva a probar.':st===404?' Pista: la función "invitar" no está desplegada.':st===403?' Pista: solo un administrador puede hacer esto.':'';
+return '['+st+'] '+m+pista}}catch(e){}
+const m=String((error&&error.message)||'');
+return /fetch|send a request|network/i.test(m)?'No se pudo contactar la función. Revise en Supabase que "invitar" esté desplegada y sin errores (Edge Functions → invitar → Logs).':m}const ADMIN='crodriguez@vinet.co.cr';
 var rol='sin',yoMail='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
@@ -784,7 +791,7 @@ const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
 function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
-b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+(d?.error||''))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
+b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+await detErr(er,d))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
 li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),b);li.append(detalleSecc(a));ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
@@ -792,9 +799,9 @@ btn.disabled=true;$('amsg').textContent='Enviando…';
 const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=f.temp.checked?Array.from(crypto.getRandomValues(new Uint32Array(12)),n=>A[n%A.length]).join(''):undefined;
 const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value==='operador'?'editor':f.rol.value,redirectTo:location.origin+location.pathname,clave}});
 btn.disabled=false;
-if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+(data?.error||''));
+if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+await detErr(error,data));
 const selS=[...document.querySelectorAll('#aseccs input:checked')].map(i=>i.value);let avS='';try{await db.collection('accesos').doc(correo).update(Object.assign({secciones:selS},f.rol.value==='operador'?{rol:'operador'}:{}))}catch(e){avS=' No se pudieron guardar las secciones: ajústelas en la lista de abajo.'}
-f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.';$('amsg').textContent+=avS};
+f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.';$('amsg').textContent+=avS;if(clave){const cb=el('button','Copiar contraseña');cb.type='button';cb.onclick=async()=>{try{await navigator.clipboard.writeText(clave);cb.textContent='Copiada ✔'}catch(e){cb.textContent='Selecciónela y copie con Ctrl+C'}};$('amsg').append(' ',cb)}};
 const av=$('avatar'),pm=$('pmenu');
 const cerrarMenu=()=>{pm.hidden=true;av.setAttribute('aria-expanded','false')};
 av.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;av.setAttribute('aria-expanded',String(!pm.hidden))};
@@ -838,9 +845,10 @@ if(session&&(crear||session.user.user_metadata?.cambiar===true))return formCambi
 if(session){history.replaceState(null,'',location.pathname);return arrancar(session)}
 mostrar('lform');
 $('lform').onsubmit=async e=>{e.preventDefault();lm.textContent='Ingresando…';
-const {data,error}=await sb.auth.signInWithPassword({email:e.target.correo.value.trim(),password:e.target.clave.value});
-if(error)return lm.textContent='Correo o contraseña incorrectos.';
+const {data,error}=await sb.auth.signInWithPassword({email:e.target.correo.value.trim().toLowerCase(),password:e.target.clave.value});
+if(error){const m=String(error.message||'');return lm.textContent=/confirm/i.test(m)?'La cuenta todavía no está confirmada. Pida al administrador que la cree de nuevo.':/rate|too many|429/i.test(m)?'Demasiados intentos. Espere unos minutos e intente de nuevo.':/fetch|network|failed/i.test(m)?'No hay conexión con el servidor. Revise su internet.':'Correo o contraseña incorrectos. Revise que no haya espacios al copiar y que no confunda mayúsculas y minúsculas.'}
 lm.textContent='';if(data.session.user.user_metadata?.cambiar===true)return formCambio(data.session);arrancar(data.session)};
+$('vclave').onchange=e=>{$('lform').clave.type=e.target.checked?'text':'password'};
 $('olvide').onclick=()=>{mostrar('rform');lm.textContent=''};
 $('volver').onclick=()=>{mostrar('lform');lm.textContent=''};
 $('rform').onsubmit=async e=>{e.preventDefault();
