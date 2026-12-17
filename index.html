@@ -90,7 +90,7 @@ body.sin #noacc{display:block}
 .topw{position:relative}
 .topw .top{padding-right:72px;min-height:62px}
 body.sin main>:not(.banner):not(#noacc):not(#msg),body.sin .tabs,body.sin #menu{display:none!important}
-body.lector form:not(#aform),body.lector #ftitle,body.lector table button{display:none!important}
+body.lector form:not(#aform):not(#botform):not(.filtros),body.lector #ftitle,body.lector #utitle,body.lector table button{display:none!important}
 #cfg input,#cfg select{max-width:100%}
 #alist li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
 #mlist,#dlist{margin-top:12px}
@@ -182,7 +182,7 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 .kpi b{display:block;font-size:1.7rem;line-height:1.1}
 .kpi span{font-size:.8rem;color:var(--mute)}
 .kpi.k-v{border-left-color:var(--bad)}.kpi.k-a{border-left-color:#e0a100}.kpi.k-o{border-left-color:#1f9d55}.kpi.k-s{border-left-color:#8a94a6}
-@media print{aside,.topw,#bot,#aviso,.banner,.imp,#csv,.filtros,form,#filter,td:last-child,th:last-child,#menu,canvas{display:none!important}
+@media print{aside,.topw,#bot,#aviso,.banner,.imp,#csv,.filtros,form,#filter,#list td:last-child,#list th:last-child,#list2 td:last-child,#list2 th:last-child,#mlist td:last-child,#mlist th:last-child,#dlist td:last-child,#dlist th:last-child,#ulist td:last-child,#ulist th:last-child,#menu,canvas{display:none!important}
 body,main{background:#fff!important;color:#000!important}.app{display:block!important}main{padding:0!important;max-width:none!important}
 .bar{margin-top:14px}.tw{overflow:visible!important}table{font-size:10px}}
 #bot3d{display:none}
@@ -194,6 +194,25 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 #bot.ok3d{right:10px;bottom:8px}
 .botav{position:relative}
 .botav img{position:absolute;left:50%;top:50%;width:56px;height:63px;max-width:none;transform:translate(-50%,-50%) translateY(11px)}
+button[role=tab][hidden]{display:none!important}
+.solo-imp{display:none}
+#ublanco{display:none}
+#ufirma{display:block;width:300px;height:80px;max-width:100%;border:1px dashed var(--mute);background:#fff;border-radius:8px;touch-action:none;cursor:crosshair;margin-bottom:6px}
+.firma{height:34px;width:auto;background:#fff;border:1px solid var(--line);border-radius:4px;display:block}
+.chks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.chk{display:flex!important;align-items:center;gap:6px;font-size:.85rem;color:var(--ink,inherit)}
+.chk input{width:auto}
+#alist li{flex-wrap:wrap}
+#alist details{flex-basis:100%;margin-top:6px}
+#alist summary{cursor:pointer;color:var(--mute);font-size:.85rem}
+#usum{font-weight:600;margin:8px 0}
+.padf>span{display:block;margin-bottom:4px;font-size:.78rem;color:var(--mute)}
+@media print{@page{size:landscape;margin:10mm}
+#uimp{display:flex!important;justify-content:space-between;align-items:baseline;margin-bottom:8px}#uimp b{font-size:18px}#uimp em{color:#c8102e;font-style:normal;font-weight:700}
+#ucsv,.imp2,#ufilter,#utitle,#ufiltros,#uform,#usum,#ubox .bar h2{display:none!important}
+body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block}
+#ublanco table{width:100%;border-collapse:collapse}#ublanco th{background:#333;color:#fff}#ublanco td{border:1px solid #666;height:30px}
+.firma{height:26px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -215,6 +234,7 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 <div class="tabs" role="tablist">
 <button role="tab" data-tab="planta"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Planta eléctrica</button>
 <button role="tab" data-tab="carros"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2-5h14l2 5v4zM3 12h18M6 16v3M18 16v3"/></svg></i>Carros</button>
+<button role="tab" data-tab="uso"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M3.5 14.5l6.5-1M20.5 14.5l-6.5-1"/></svg></i>Uso de carros</button>
 <button role="tab" data-tab="proximos"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Siguientes mantenimientos</button>
 <button role="tab" data-tab="historial"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></i>Historial planta</button>
 <button role="tab" data-tab="histcarros"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></i>Historial carros</button>
@@ -237,11 +257,21 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 <div class="bar" id="hbar2"><h2>Historial de mantenimientos</h2></div>
 <ul id="list2"></ul>
 <div id="pbox" hidden><div class="kpis" id="kpis"></div><p id="psum"></p><p class="noimp"><button type="button" class="imp">Imprimir / PDF</button></p><div id="plist"></div><p><small>Se toma la fecha "próxima" del registro más reciente de cada equipo. Si no aparece fecha, aún no se ha anotado.</small></p></div>
+<div id="ubox" hidden>
+<div class="solo-imp" id="uimp"><b>Control Diario de Vehículos</b><span>Responsable: Cristofer Rodriguez</span><em>vinet.</em></div>
+<h2 id="utitle">Nuevo registro de uso</h2>
+<form id="uform"></form>
+<p id="usum" role="status"></p>
+<div class="bar"><h2>Registros de uso</h2><span><select id="ufilter" aria-label="Filtrar por placa"></select> <button type="button" id="ucsv">Descargar CSV</button> <button type="button" class="imp">Imprimir / PDF</button> <button type="button" id="ublancoBtn" class="imp2">Imprimir hoja en blanco</button></span></div>
+<form class="filtros" id="ufiltros" onsubmit="return false"><label>Buscar<input id="ubuscar" type="search" placeholder="Conductor, placa, observación…" autocomplete="off"></label><label>Desde<input id="udesde" type="date"></label><label>Hasta<input id="uhasta" type="date"></label><button type="button" id="ulimpiar">Limpiar</button><small id="unres" role="status"></small></form>
+<ul id="ulist"></ul>
+<div id="ublanco"></div>
+</div>
 <p id="noacc">Verificando su acceso…</p>
 <div id="cfg" hidden>
 <h2>Accesos de usuarios</h2>
 <p>Escriba el correo y el permiso. Se le enviará una invitación para que cree su contraseña, o marque la casilla para crear la cuenta con una contraseña temporal que usted le entrega.</p>
-<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full"><button class="primary">Guardar acceso</button></div></form>
+<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full chkbox" id="aseccs"></div><div class="full"><button class="primary">Guardar acceso</button></div></form>
 <p id="amsg" role="status"></p>
 <ul id="alist"></ul>
 </div>
@@ -260,7 +290,7 @@ const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de
 const mcampos={
 planta:()=>[F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próximo mantenimiento','date')],
 carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
-let sb=null,tab='planta',edit=null,editm=null,editd=null,db=null,dl=null,data={planta:[],carros:[],dekra:[]},filtro='';
+let sb=null,tab='planta',edit=null,editm=null,editd=null,db=null,dl=null,data={planta:[],carros:[],dekra:[],uso:[]},filtro='';
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fch=s=>s?s.split('-').reverse().join('/'):'—';
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
@@ -360,9 +390,9 @@ const rows=orden('dekra').filter(r=>!filtro||r.carro===filtro);
 if(!rows.length)ul.append(el('li','Todavía no hay fechas de Dekra CR.'));else tabla(ul,rows,'dekra')}
 
 const normT=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function filtroHist(rows){const q=normT($('buscar').value.trim()),d=$('desde').value,h=$('hasta').value;
-return rows.filter(r=>(!q||normT(Object.entries(r).filter(([k])=>k!=='id'&&k!=='d').map(([,v])=>v).join(' ')).includes(q))&&(!d||(r.fecha||'')>=d)&&(!h||(r.fecha||'')<=h))}
-function resumenFiltro(n,t){const on=$('buscar').value.trim()||$('desde').value||$('hasta').value;$('nres').textContent=on?n+' de '+t+' registros':''}
+function filtroHist(rows,p){p=p||'';const q=normT($(p+'buscar').value.trim()),d=$(p+'desde').value,h=$(p+'hasta').value;
+return rows.filter(r=>(!q||normT(Object.entries(r).filter(([k])=>k!=='id'&&k!=='d'&&k!=='firma').map(([,v])=>v).join(' ')).includes(q))&&(!d||(r.fecha||'')>=d)&&(!h||(r.fecha||'')<=h))}
+function resumenFiltro(n,t,p){p=p||'';const on=$(p+'buscar').value.trim()||$(p+'desde').value||$(p+'hasta').value;$(p+'nres').textContent=on?n+' de '+t+' registros':''}
 ['buscar','desde','hasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='historial'||tab==='histcarros')lista()}));
 $('limpiar').onclick=()=>{$('buscar').value=$('desde').value=$('hasta').value='';lista()};
 document.querySelectorAll('.imp').forEach(b=>b.onclick=()=>window.print());
@@ -409,7 +439,7 @@ c.sort((a,b)=>(a.k==='obs')-(b.k==='obs'));
 return [nombre,c.map(x=>({k:x.k,l:x.l,t:x.t,w:x.k==='obs'?48:Math.min(34,Math.max(13,x.l.length*.9+3))})),rows]}
 $('respaldo').onclick=()=>{$('pmenu').hidden=true;$('avatar').setAttribute('aria-expanded','false');
 const ord=a=>[...a].sort((x,y)=>(y.fecha||'').localeCompare(x.fecha||''));
-const blob=xlsx([hojaDe('Planta eléctrica',[...campos.planta(),...mcampos.planta()],ord(data.planta)),hojaDe('Carros',[...campos.carros(),...mcampos.carros()],ord(data.carros)),hojaDe('Dekra CR',dcampos(),ord(data.dekra))]);
+const blob=xlsx([hojaDe('Planta eléctrica',[...campos.planta(),...mcampos.planta()],ord(data.planta)),hojaDe('Carros',[...campos.carros(),...mcampos.carros()],ord(data.carros)),hojaDe('Dekra CR',dcampos(),ord(data.dekra)),hojaDe('Uso de carros',ucampos(),ord(data.uso))]);
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-bitacoras-'+hoy()+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 function kpisProx(f){const k=$('kpis');k.textContent='';
 const c=[['k-v','Vencidos',f.filter(x=>x.d!=null&&x.d<0).length],['k-a','Próximos '+DIAS_AVISO+' días',f.filter(x=>x.d!=null&&x.d>=0&&x.d<=DIAS_AVISO).length],['k-o','Al día',f.filter(x=>x.d!=null&&x.d>DIAS_AVISO).length],['k-s','Sin fecha anotada',f.filter(x=>x.d==null).length]];
@@ -440,7 +470,7 @@ const est=estadoProx(x);
 tr.append(el('td',x.eq),el('td',x.tipo),el('td',fch(x.f)),el('td',est[0],est[1]),el('td',x.det||'—'),el('td',fch(x.u)))}
 const ul=el('ul'),li=el('li',null,'tw');li.append(t);ul.append(li);box.append(ul)}
 function avisoMant(){
-if(avisado||rol==='sin'||!(cargado.planta&&cargado.carros&&cargado.dekra))return;
+if(avisado||rol==='sin'||!puedeVer('proximos')||!(cargado.planta&&cargado.carros&&cargado.dekra))return;
 const lista=filasProximos().filter(x=>x.d!=null&&x.d<=DIAS_AVISO);
 avisado=true;if(!lista.length)return;
 const venc=lista.filter(x=>x.d<0).length;
@@ -456,10 +486,12 @@ $('avcerrar').onclick=cerrarAviso;
 $('avver').onclick=()=>{cerrarAviso();cambiar('proximos')};
 $('aviso').addEventListener('click',e=>{if(e.target===$('aviso'))cerrarAviso()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarAviso()});
-function pintar(){if(tab==='config')return;if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
-function cambiar(t){tab=t;edit=null;editm=null;editd=null;filtro='';
+function pintar(){if(tab==='config')return;if(tab==='uso'){ulista();return}if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
+function cambiar(t){if(rol!=='sin'&&t!=='config'&&!puedeVer(t)){const p=SECC.find(([k])=>puedeVer(k));if(!p)return;t=p[0]}tab=t;edit=null;editm=null;editd=null;editu=null;filtro='';
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-$('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';
+$('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';$('ubox').hidden=t!=='uso';
+if(t==='uso'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
+$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Uso de carros';$('desc').textContent='Control diario de vehículos · Responsable: '+RESP_USO;uformulario();ulista();return}
 if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
 if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
@@ -520,12 +552,12 @@ const sinAc=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const sinSim=x=>sinAc(x).replace(/[^a-z0-9]/g,'');
 const ultReg=(arr,k)=>[...arr].sort((a,b)=>((b.fecha||'')+b.id).localeCompare((a.fecha||'')+a.id)).find(x=>!k||x[k]);
 function cuando(f){const d=Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);return fch(f)+' ('+(d<0?'venció hace '+(-d)+(d===-1?' día':' días'):d===0?'es hoy':'faltan '+d+(d===1?' día':' días'))+')'}
-function infoCarro(n){const rs=data.carros.filter(x=>x.carro===n),m=ultReg(rs,'prox'),k=ultReg(rs,'km'),d=ultReg(data.dekra.filter(x=>x.carro===n),'prox'),l=ultReg(rs);
-if(!rs.length&&!d)return n+': todavía no hay registros.';
+function infoCarro(n){const rs=data.carros.filter(x=>x.carro===n),m=ultReg(rs,'prox'),k=ultReg(rs,'km'),d=ultReg(data.dekra.filter(x=>x.carro===n),'prox'),l=ultReg(rs),u=puedeVer('uso')?ultReg(data.uso.filter(x=>x.placa===n)):null;
+if(!rs.length&&!d&&!u)return n+': todavía no hay registros.';
 return [n,'• Próximo mantenimiento: '+(m?cuando(m.prox)+(m.proxkm?', a los '+m.proxkm+' km':''):'sin fecha anotada'),
 '• Último km de mantenimiento: '+(k?k.km+' km ('+fch(k.fecha)+')':'sin dato'),
 '• Próxima revisión Dekra CR: '+(d?cuando(d.prox):'sin fecha anotada'),
-l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):''].filter(Boolean).join('\n')}
+l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):'',u?'• Último uso: '+fch(u.fecha)+' · '+(u.conductor||'—')+(u.hsalida?' · salida '+u.hsalida:'')+(u.hregreso?' · regreso '+u.hregreso:' · aún sin regreso'):''].filter(Boolean).join('\n')}
 function infoPlanta(){const m=ultReg(data.planta,'prox'),a=ultReg(data.planta,'l1'),g=ultReg(data.planta,'frecarga')||ultReg(data.planta,'recargado'),l=ultReg(data.planta);
 if(!data.planta.length)return 'Planta eléctrica: todavía no hay registros.';
 return ['Planta eléctrica','• Próximo mantenimiento: '+(m?cuando(m.prox):'sin fecha anotada'),
@@ -535,17 +567,23 @@ l?'• Último registro: '+fch(l.fecha)+(l.resp?' por '+l.resp:''):''].filter(Bo
 function lineas(l){return l.map(x=>'• '+x.eq+' · '+x.tipo+(x.det?' ('+x.det+')':'')+': '+cuando(x.f)).join('\n')}
 function respuesta(q){
 if(!(cargado.planta&&cargado.carros&&cargado.dekra))return 'Todavía estoy cargando los datos. Intente de nuevo en unos segundos.';
+const no=k=>puedeVer(k)?null:'No tiene acceso a esa sección. Si la necesita, pídasela a '+ADMIN+'.';
 const t=sinAc(q),has=(...w)=>w.some(x=>t.includes(x)),fl=filasProximos().filter(x=>x.d!=null);
 const nombres=[...new Set(['ACC-280','CL349879',...carros()])],car=nombres.find(n=>sinSim(q).includes(sinSim(n)));
 if(has('gracias'))return 'Con gusto. Aquí estoy si necesita algo más.';
 if(has('ayuda','que puedes','que sabes','opciones')||(t.trim().length<4))return 'Puedo decirle:\n• Qué mantenimientos vencen pronto o están vencidos\n• El estado de la planta eléctrica (amperaje, gas, mantenimiento)\n• El estado de cada carro y su revisión Dekra CR\n• Cómo agregar registros, descargar el CSV o cerrar sesión\n\nPregunte, por ejemplo: "¿Qué vence pronto?" o "Estado de ACC-280".';
 if(has('hola','buenas','buenos dias','buenas tardes','buenas noches')&&t.length<30)return '¡Hola! Soy el asistente de las bitácoras. Pregúnteme por los próximos mantenimientos, la planta o los carros.';
-if(has('vencid','atrasad'))return (l=>l.length?'Hay '+l.length+' vencido'+(l.length===1?'':'s')+':\n'+lineas(l):'No hay nada vencido por ahora.')(fl.filter(x=>x.d<0));
-if(car&&!has('como'))return infoCarro(car);
-if(has('dekra','riteve','revision tecnica')){const l=fl.filter(x=>x.tipo==='Dekra CR');return l.length?'Revisiones Dekra CR:\n'+lineas(l):'No hay fechas de Dekra CR anotadas.'}
-if(has('planta','amper','gas','electrica')&&!has('como'))return infoPlanta();
-if(has('carro','vehiculo','auto')&&!has('como'))return nombres.map(infoCarro).join('\n\n');
-if(has('proxim','vence','venc','siguiente','pendiente','mantenimiento','alerta','aviso')&&!has('como')){const l=fl.filter(x=>x.d<=DIAS_AVISO);
+if(has('fuera','sin regreso','quien tiene','quien se llevo','salio','salida','conductor','uso de')||(has('uso')&&has('carro'))){
+if(no('uso'))return no('uso');
+if(has('como','registr','anot','agreg','llen','firm'))return 'En "Uso de carros" llene fecha, hora de salida, conductor, placa y combustible, firme con el dedo o el mouse y presione "Guardar registro". Cuando el carro regrese, use "Registrar regreso" en esa fila.';
+const fu=data.uso.filter(x=>x.hsalida&&!x.hregreso);
+return fu.length?'Sin regreso registrado:\n'+fu.map(x=>'• '+x.placa+' · '+(x.conductor||'—')+' · salió '+fch(x.fecha)+' '+x.hsalida).join('\n'):'Todos los vehículos registrados están de regreso.'}
+if(has('vencid','atrasad'))return no('proximos')||(l=>l.length?'Hay '+l.length+' vencido'+(l.length===1?'':'s')+':\n'+lineas(l):'No hay nada vencido por ahora.')(fl.filter(x=>x.d<0));
+if(car&&!has('como'))return no('carros')||infoCarro(car);
+if(has('dekra','riteve','revision tecnica')){if(no('carros'))return no('carros');const l=fl.filter(x=>x.tipo==='Dekra CR');return l.length?'Revisiones Dekra CR:\n'+lineas(l):'No hay fechas de Dekra CR anotadas.'}
+if(has('planta','amper','gas','electrica')&&!has('como'))return no('planta')||infoPlanta();
+if(has('carro','vehiculo','auto')&&!has('como'))return no('carros')||nombres.map(infoCarro).join('\n\n');
+if(has('proxim','vence','venc','siguiente','pendiente','mantenimiento','alerta','aviso')&&!has('como')){if(no('proximos'))return no('proximos');const l=fl.filter(x=>x.d<=DIAS_AVISO);
 if(l.length)return 'En los próximos '+DIAS_AVISO+' días (o ya vencidos):\n'+lineas(l);
 const n=fl.find(x=>x.d>=0);return 'No hay nada vencido ni por vencer en los próximos '+DIAS_AVISO+' días.'+(n?'\nLo siguiente es:\n'+lineas([n]):'')}
 if(has('cuantos','cantidad','total'))return 'Hay '+data.planta.length+' registro'+(data.planta.length===1?'':'s')+' de planta, '+data.carros.length+' de carros y '+data.dekra.length+' de Dekra CR.';
@@ -560,7 +598,7 @@ return 'No estoy seguro de haber entendido. Puedo ayudarle con mantenimientos, l
 function botMsg(txt,quien){const m=el('div',txt,'bm '+quien);$('botmsgs').append(m);$('botmsgs').scrollTop=$('botmsgs').scrollHeight}
 function botPreguntar(q){q=q.trim();if(!q)return;botMsg(q,'user');setTimeout(()=>botMsg(respuesta(q),'bot'),300)}
 function botChips(){const c=$('botchips');c.textContent='';
-for(const q of ['¿Qué vence pronto?','¿Hay algo vencido?','Estado de la planta',...[...new Set(['ACC-280','CL349879',...carros()])].slice(0,4).map(n=>'Estado de '+n),'¿Cómo agrego un registro?']){const b=el('button',q);b.type='button';b.onclick=()=>botPreguntar(q);c.append(b)}}
+for(const q of ['¿Qué vence pronto?','¿Hay algo vencido?','Estado de la planta',...(puedeVer('uso')?['¿Qué carros están fuera?']:[]),...[...new Set(['ACC-280','CL349879',...carros()])].slice(0,4).map(n=>'Estado de '+n),'¿Cómo agrego un registro?']){const b=el('button',q);b.type='button';b.onclick=()=>botPreguntar(q);c.append(b)}}
 function botAbrir(ab){const p=$('botpanel');p.hidden=!ab;$('botbtn').setAttribute('aria-expanded',String(ab));
 if(ab){if(!$('botmsgs').children.length)botMsg('¡Hola! Soy su asistente de bitácoras 🤖 Respondo con los datos registrados. Elija una opción o escriba su pregunta.','bot');botChips();$('botin').focus()}}
 $('botbtn').onclick=()=>botAbrir($('botpanel').hidden);
@@ -635,11 +673,99 @@ $('bot').classList.add('ok3d');cuadro(performance.now());foto();
 if(!reducir){(function bucle(now){if(!document.hidden&&!$('bot').hidden)cuadro(now);requestAnimationFrame(bucle)})(performance.now())}
 else{$('botbtn').addEventListener('pointerenter',()=>cuadro(performance.now()))}
 }catch(e){console.warn('Robot 3D no disponible',e)}}
+const RESP_USO='Cristofer Rodriguez';
+const SECC=[['planta','Planta eléctrica'],['carros','Carros'],['uso','Uso de carros'],['proximos','Siguientes mantenimientos'],['historial','Historial planta'],['histcarros','Historial carros']];
+var mis=null,editu=null,usoErr=false,hayFirma=false,ufil='',abiertos=new Set();
+function puedeVer(k){return rol==='admin'||!mis||mis.includes(k)}
+function aplicarSecc(){
+document.querySelectorAll('button[role=tab]').forEach(b=>b.hidden=!puedeVer(b.dataset.tab));
+const ninguna=!SECC.some(([k])=>puedeVer(k));
+if(rol!=='sin'){document.body.classList.toggle('sin',ninguna);if(ninguna)$('noacc').textContent='Su cuenta no tiene secciones asignadas. Pídalas a '+ADMIN+'.'}
+if(!ninguna&&tab!=='config'&&!puedeVer(tab))cambiar(SECC.find(([k])=>puedeVer(k))[0])}
+function cajasSecc(c,sel){c.textContent='';
+const g=el('div',null,'chks');
+for(const [k,n] of SECC){const l=el('label',null,'chk'),i=document.createElement('input');i.type='checkbox';i.value=k;i.checked=i.defaultChecked=!sel||sel.includes(k);l.append(i,' '+n);g.append(l)}
+c.append(el('b','Secciones que puede ver'),g)}
+function detalleSecc(a){
+const d=document.createElement('details'),sel=Array.isArray(a.secciones)?a.secciones:null;
+d.open=abiertos.has(a.correo);d.ontoggle=()=>{d.open?abiertos.add(a.correo):abiertos.delete(a.correo)};
+d.append(el('summary','Secciones: '+(sel?sel.length+' de '+SECC.length:'todas')));
+const cj=el('div');cajasSecc(cj,sel);
+const g=el('button','Guardar secciones');g.type='button';
+g.onclick=async()=>{const s=[...cj.querySelectorAll('input:checked')].map(i=>i.value);g.disabled=true;
+try{await db.collection('accesos').doc(a.correo).update({secciones:s});$('amsg').textContent='Se guardaron las secciones de '+a.correo+'.'}catch(e){$('amsg').textContent='No se pudieron guardar las secciones.'}g.disabled=false};
+d.append(cj,g);return d}
+const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
+const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
+const ucampos=()=>[F('fecha','Fecha','date',{req:1}),F('hsalida','Hora salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible','select',{o:COMB}),F('hregreso','Hora regreso','time'),F('obs','Observaciones','area')];
+const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
+function uformulario(vals){vals=vals||{};
+armar($('uform'),ucampos(),editu?vals:Object.assign({hsalida:ahora()},vals),editu,()=>{editu=null;uformulario()},'Guardar registro');
+$('utitle').textContent=editu?'Editar registro de uso':'Nuevo registro de uso';
+const f=$('uform'),lab=el('div',null,'full padf'),cv=el('canvas'),bb=el('button','Borrar firma');
+cv.id='ufirma';cv.width=600;cv.height=160;cv.setAttribute('aria-label','Espacio para firmar');bb.type='button';
+const cx=cv.getContext('2d');cx.lineWidth=4;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#0b1a33';
+hayFirma=false;
+if(firmaOk(vals.firma)){const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,cv.width,cv.height);hayFirma=true};im.src=vals.firma}
+let dib=false;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{e.preventDefault();dib=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();hayFirma=true};
+cv.onpointermove=e=>{if(!dib)return;const [x,y]=pos(e);cx.lineTo(x,y);cx.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>{dib=false};
+bb.onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);hayFirma=false};
+lab.append(el('span','Firma del conductor (con el dedo o el mouse)'),cv,bb);f.insertBefore(lab,f.lastElementChild)}
+$('uform').onsubmit=async e=>{e.preventDefault();
+if(!db)return $('msg').textContent='No se puede guardar aquí. Abra la página publicada con su cuenta.';
+const r=Object.fromEntries(new FormData(e.target));r.conductor=(r.conductor||'').trim();
+r.firma=hayFirma?$('ufirma').toDataURL('image/png'):'';
+const id=editu||Date.now().toString(36)+Math.random().toString(36).slice(2,6),btn=e.submitter;btn.disabled=true;
+try{const d=db.collection('uso').doc(id);await(editu?d.update(r):d.set(r));editu=null;uformulario();$('msg').textContent=''}
+catch(err){btn.disabled=false;$('msg').textContent='No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.'}};
+function ulista(){
+const sel=$('ufilter'),ops=placas().slice(1);sel.textContent='';sel.add(new Option('Todas las placas',''));ops.forEach(o=>sel.add(new Option(o,o)));if(!ops.includes(ufil))ufil='';sel.value=ufil;
+const caja=$('ulist');caja.textContent='';
+if(usoErr){$('usum').textContent='';caja.append(el('li','Falta crear la tabla de uso de carros en Supabase. El administrador debe ejecutar el archivo setup-uso-y-permisos.sql.'));return}
+if(!cargado.uso){$('usum').textContent='';caja.append(el('li','Cargando registros…'));return}
+const base=[...data.uso].sort((a,b)=>((b.fecha||'')+(b.hsalida||'')+b.id).localeCompare((a.fecha||'')+(a.hsalida||'')+a.id)).filter(r=>!ufil||r.placa===ufil),rows=filtroHist(base,'u');
+resumenFiltro(rows.length,base.length,'u');
+const fu=data.uso.filter(r=>r.hsalida&&!r.hregreso);
+$('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin regreso: '+fu.map(r=>r.placa+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
+if(!rows.length){caja.append(el('li',base.length?'Ningún registro coincide con la búsqueda.':'Todavía no hay registros de uso.'));return}
+utabla(caja,rows)}
+function utabla(ul,rows){
+const cols=[['fecha','Fecha'],['hsalida','Hora salida'],['conductor','Conductor'],['placa','Placa'],['combustible','Combustible'],['obs','Observaciones'],['hregreso','Hora regreso']];
+const t=el('table',null,'tu'),h=t.createTHead().insertRow(),body=t.createTBody();
+for(const [,n] of [...cols,['','Firma'],['','Acciones']])h.append(el('th',n));
+for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
+for(const [k] of cols)tr.append(el('td',k==='fecha'?fch(r.fecha):r[k]||'—'));
+const tf=tr.insertCell();if(firmaOk(r.firma)){const im=new Image();im.src=r.firma;im.alt='Firma de '+(r.conductor||'');im.className='firma';tf.append(im)}else tf.textContent='—';
+const td=tr.insertCell();
+if(abierto){const b=el('button','Registrar regreso');b.onclick=async()=>{b.disabled=true;try{await db.collection('uso').doc(r.id).update({hregreso:ahora()})}catch(e){b.disabled=false;$('msg').textContent='No se pudo guardar el regreso.'}};td.append(b,' ')}
+const ed=el('button','Editar'),del=el('button','Borrar');
+ed.onclick=()=>{editu=r.id;uformulario(r);$('uform').scrollIntoView()};
+del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
+try{await db.collection('uso').doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
+td.append(ed,' ',del)}
+const li=el('li',null,'tw');li.append(t);ul.append(li)}
+$('ufilter').onchange=e=>{ufil=e.target.value;ulista()};
+['ubuscar','udesde','uhasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='uso')ulista()}));
+$('ulimpiar').onclick=()=>{$('ubuscar').value=$('udesde').value=$('uhasta').value='';ulista()};
+$('ucsv').onclick=()=>{const cs=ucampos(),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const txt='\ufeff'+[cs.map(c=>c.l),...[...data.uso].sort((a,b)=>((b.fecha||'')+(b.hsalida||'')).localeCompare((a.fecha||'')+(a.hsalida||''))).map(r=>cs.map(c=>r[c.k]))].map(f=>f.map(q).join(',')).join('\r\n');
+bajar('uso-de-carros-'+hoy()+'.csv',txt,'text/csv;charset=utf-8')};
+$('ublancoBtn').onclick=()=>{const c=$('ublanco');c.textContent='';
+const t=el('table',null,'tu'),h=t.createTHead().insertRow();
+for(const n of ['Fecha','Hora Salida','Conductor','Placa','Combustible','Observaciones','Hora Regreso','Firma'])h.append(el('th',n));
+const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<8;j++)tr.insertCell().textContent='\u00a0'}
+c.append(t);document.body.classList.add('p-blanco');window.print()};
+window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
+cajasSecc($('aseccs'),null);
+
 const ADMIN='crodriguez@vinet.co.cr';
-let rol='sin',yoMail='',avisado=false;const cargado={};
+var rol='sin',yoMail='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
-const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta')}
+const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta');aplicarSecc()}
 function acceso(mail){
 yoMail=mail;
 $('avatar').textContent=(mail[0]||'?').toUpperCase();$('perfil').hidden=false;
@@ -648,13 +774,13 @@ if(admin)ponerRol('admin');
 db.collection('accesos').onSnapshot(s=>{const lista=s.docs.map(d=>({...d.data(),correo:d.id}));pintarAccesos(lista);
 if(admin)return;
 const yo=lista.find(a=>a.correo===mail);
-ponerRol(yo?(['admin','editor'].includes(yo.rol)?yo.rol:'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
+mis=Array.isArray(yo?.secciones)?yo.secciones:null;ponerRol(yo?(['admin','editor'].includes(yo.rol)?yo.rol:'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
 const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
 function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
 b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+(d?.error||''))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
-li.append(el('span',a.correo+' · '+(a.rol==='admin'?'Administrador':a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);ul.append(li)}}
+li.append(el('span',a.correo+' · '+(a.rol==='admin'?'Administrador':a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);if(a.rol!=='admin')li.append(detalleSecc(a));ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
 btn.disabled=true;$('amsg').textContent='Enviando…';
@@ -662,7 +788,8 @@ const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=f.temp.
 const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname,clave}});
 btn.disabled=false;
 if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+(data?.error||''));
-f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.'};
+const selS=[...document.querySelectorAll('#aseccs input:checked')].map(i=>i.value);let avS='';try{await db.collection('accesos').doc(correo).update({secciones:selS})}catch(e){avS=' No se pudieron guardar las secciones: ajústelas en la lista de abajo.'}
+f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.';$('amsg').textContent+=avS};
 const av=$('avatar'),pm=$('pmenu');
 const cerrarMenu=()=>{pm.hidden=true;av.setAttribute('aria-expanded','false')};
 av.onclick=e=>{e.stopPropagation();pm.hidden=!pm.hidden;av.setAttribute('aria-expanded',String(!pm.hidden))};
@@ -690,7 +817,7 @@ db={collection:col};
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}};
 $('csv').hidden=false;
 acceso((session.user.email||'').toLowerCase());
-for(const c of ['planta','carros','dekra'])db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));cargado[c]=true;$('msg').textContent='';if(tab!=='proximos')avisoMant();if(tab==='proximos'||c===coleccion()||(c==='dekra'&&(tab==='carros'||tab==='histcarros')))pintar()},()=>$('msg').textContent='No se pudieron cargar los registros. Vuelva a abrir la página.')}
+for(const c of ['planta','carros','dekra','uso'])db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));cargado[c]=true;if(c==='uso'){usoErr=false;if(tab==='uso')ulista();return}$('msg').textContent='';if(tab!=='proximos')avisoMant();if(tab==='proximos'||c===coleccion()||(c==='dekra'&&(tab==='carros'||tab==='histcarros')))pintar()},()=>{if(c==='uso'){usoErr=true;if(tab==='uso')ulista();return}$('msg').textContent='No se pudieron cargar los registros. Vuelva a abrir la página.'})}
 $('salir').onclick=async()=>{await sb.auth.signOut();location.reload()};
 const hash=location.hash,crear=/type=(invite|recovery)/.test(hash);
 if(/error_description/.test(hash))lm.textContent='El enlace venció o ya se usó. Pida una nueva invitación o use "Olvidé mi contraseña".';
