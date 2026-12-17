@@ -172,6 +172,19 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 #botchips button{padding:4px 10px;border-radius:999px;font-size:.76rem;background:var(--bg)}
 #botform{display:flex;gap:6px;padding:8px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card)}
 #botform input{flex:1;min-width:0}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0;padding:10px 12px;border:1px solid var(--line);background:var(--card)}
+.filtros label{display:grid;gap:3px;font-size:.78rem;color:var(--mute)}
+.filtros input{min-width:150px}
+.filtros #buscar{min-width:220px}
+.filtros small{color:var(--mute);margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);background:var(--card);border-left:6px solid var(--line);padding:10px 14px;border-radius:10px}
+.kpi b{display:block;font-size:1.7rem;line-height:1.1}
+.kpi span{font-size:.8rem;color:var(--mute)}
+.kpi.k-v{border-left-color:var(--bad)}.kpi.k-a{border-left-color:#e0a100}.kpi.k-o{border-left-color:#1f9d55}.kpi.k-s{border-left-color:#8a94a6}
+@media print{aside,.topw,#bot,#aviso,.banner,.imp,#csv,.filtros,form,#filter,td:last-child,th:last-child,#menu,canvas{display:none!important}
+body,main{background:#fff!important;color:#000!important}.app{display:block!important}main{padding:0!important;max-width:none!important}
+.bar{margin-top:14px}.tw{overflow:visible!important}table{font-size:10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -200,7 +213,7 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 <nav id="menu"></nav>
 </aside>
 <div>
-<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
+<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
 <main>
 <div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
 <div class="stats" id="stats"></div>
@@ -209,11 +222,12 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 <form id="form"></form>
 <div id="mbox"><h2 id="mtitle">Mantenimientos</h2><form id="mform"></form><ul id="mlist"></ul></div>
 <div id="dbox"><h2 id="dtitle">Dekra CR</h2><form id="dform"></form><ul id="dlist"></ul></div>
-<div class="bar" id="hbar"><h2>Historial de revisión</h2><span><select id="filter" aria-label="Filtrar"></select> <button id="csv" hidden>Descargar CSV</button></span></div>
+<div class="bar" id="hbar"><h2>Historial de revisión</h2><span><select id="filter" aria-label="Filtrar"></select> <button id="csv" hidden>Descargar CSV</button> <button type="button" class="imp">Imprimir / PDF</button></span></div>
+<form class="filtros" id="filtros" onsubmit="return false"><label>Buscar<input id="buscar" type="search" placeholder="Texto, responsable, taller…" autocomplete="off"></label><label>Desde<input id="desde" type="date"></label><label>Hasta<input id="hasta" type="date"></label><button type="button" id="limpiar">Limpiar</button><small id="nres" role="status"></small></form>
 <ul id="list"></ul>
 <div class="bar" id="hbar2"><h2>Historial de mantenimientos</h2></div>
 <ul id="list2"></ul>
-<div id="pbox" hidden><p id="psum"></p><div id="plist"></div><p><small>Se toma la fecha "próxima" del registro más reciente de cada equipo. Si no aparece fecha, aún no se ha anotado.</small></p></div>
+<div id="pbox" hidden><div class="kpis" id="kpis"></div><p id="psum"></p><p class="noimp"><button type="button" class="imp">Imprimir / PDF</button></p><div id="plist"></div><p><small>Se toma la fecha "próxima" del registro más reciente de cada equipo. Si no aparece fecha, aún no se ha anotado.</small></p></div>
 <p id="noacc">Verificando su acceso…</p>
 <div id="cfg" hidden>
 <h2>Accesos de usuarios</h2>
@@ -297,10 +311,10 @@ const sel=$('filter'),esP=coleccion()!=='carros';sel.hidden=esP;
 if(!esP){const ops=carros();sel.textContent='';sel.add(new Option('Todos',''));ops.forEach(o=>sel.add(new Option(o,o)));
 if(!ops.includes(filtro))filtro='';sel.value=filtro}
 if(tab==='planta'||tab==='carros')return;
-const todos=orden().filter(r=>esP||!filtro||r.carro===filtro);
+const base=orden().filter(r=>esP||!filtro||r.carro===filtro),todos=filtroHist(base);resumenFiltro(todos.length,base.length);
 const msg=tab==='histcarros'?'Todavía no hay registros. Anótelos en la sección Carros.':'Todavía no hay registros. Anótelos en la sección Planta eléctrica.';
 const pon=(id,rows,modo)=>{const ul=$(id);ul.textContent='';if(rows.length)tabla(ul,rows,modo);else ul.append(el('li',msg))};
-if(tab==='histcarros'){pon('list',todos,'carros');pon('list2',orden('dekra').filter(r=>!filtro||r.carro===filtro),'dekra');return}
+if(tab==='histcarros'){pon('list',todos,'carros');pon('list2',filtroHist(orden('dekra').filter(r=>!filtro||r.carro===filtro)),'dekra');return}
 pon('list',todos.filter(esRev),false);pon('list2',todos.filter(esMant),true)}
 function botones(r,modo){
 const ed=el('button','Editar'),del=el('button','Borrar');
@@ -335,6 +349,20 @@ if(!rows.length)ul.append(el('li','Todavía no hay mantenimientos anotados.'));e
 function dlista(){const ul=$('dlist');ul.textContent='';
 const rows=orden('dekra').filter(r=>!filtro||r.carro===filtro);
 if(!rows.length)ul.append(el('li','Todavía no hay fechas de Dekra CR.'));else tabla(ul,rows,'dekra')}
+
+const normT=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function filtroHist(rows){const q=normT($('buscar').value.trim()),d=$('desde').value,h=$('hasta').value;
+return rows.filter(r=>(!q||normT(Object.entries(r).filter(([k])=>k!=='id'&&k!=='d').map(([,v])=>v).join(' ')).includes(q))&&(!d||(r.fecha||'')>=d)&&(!h||(r.fecha||'')<=h))}
+function resumenFiltro(n,t){const on=$('buscar').value.trim()||$('desde').value||$('hasta').value;$('nres').textContent=on?n+' de '+t+' registros':''}
+['buscar','desde','hasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='historial'||tab==='histcarros')lista()}));
+$('limpiar').onclick=()=>{$('buscar').value=$('desde').value=$('hasta').value='';lista()};
+document.querySelectorAll('.imp').forEach(b=>b.onclick=()=>window.print());
+function bajar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('respaldo').onclick=()=>{$('pmenu').hidden=true;$('avatar').setAttribute('aria-expanded','false');
+bajar('respaldo-bitacoras-'+hoy()+'.json',JSON.stringify({generado:new Date().toISOString(),planta:data.planta,carros:data.carros,dekra:data.dekra},null,1),'application/json')};
+function kpisProx(f){const k=$('kpis');k.textContent='';
+const c=[['k-v','Vencidos',f.filter(x=>x.d!=null&&x.d<0).length],['k-a','Próximos '+DIAS_AVISO+' días',f.filter(x=>x.d!=null&&x.d>=0&&x.d<=DIAS_AVISO).length],['k-o','Al día',f.filter(x=>x.d!=null&&x.d>DIAS_AVISO).length],['k-s','Sin fecha anotada',f.filter(x=>x.d==null).length]];
+for(const [cl,t,n] of c){const e=el('div',null,'kpi '+cl);e.append(el('b',String(n)),el('span',t));k.append(e)}}
 const DIAS_AVISO=25;
 const estadoProx=x=>x.d==null?['Sin fecha anotada','']:x.d<0?['Vencido hace '+(-x.d)+(x.d===-1?' día':' días'),'v']:x.d===0?['Es hoy','a']:['En '+x.d+(x.d===1?' día':' días'),x.d<=DIAS_AVISO?'a':''];
 function filasProximos(){
@@ -350,7 +378,7 @@ for(const x of filas)x.d=x.f?dia(x.f):null;
 filas.sort((a,b)=>(a.d==null)-(b.d==null)||a.d-b.d);
 return filas}
 function proximos(){const box=$('plist');box.textContent='';
-const filas=filasProximos();
+const filas=filasProximos();kpisProx(filas);
 const venc=filas.filter(x=>x.d!=null&&x.d<0).length,prox30=filas.filter(x=>x.d!=null&&x.d>=0&&x.d<=DIAS_AVISO).length;
 $('psum').textContent=venc+' vencido'+(venc===1?'':'s')+' · '+prox30+' en los próximos '+DIAS_AVISO+' días';
 const t=el('table'),h=t.createTHead().insertRow(),body=t.createTBody();
@@ -381,16 +409,16 @@ function pintar(){if(tab==='config')return;if(tab==='proximos'){proximos();retur
 function cambiar(t){tab=t;edit=null;editm=null;editd=null;filtro='';
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
 $('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';
-if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2'])$(i).hidden=true;
+if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
-if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2'])$(i).hidden=true;
+if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Siguientes mantenimientos';$('desc').textContent='Próximas fechas de la planta eléctrica, los carros y Dekra CR.';proximos();return}
 const T={planta:['Planta eléctrica','Mantenimiento, gas y amperaje.'],historial:['Historial de planta','Todos los registros guardados de la planta eléctrica.'],carros:['Carros','Mantenimientos y fechas de Dekra CR de los vehículos.'],histcarros:['Historial de carros','Mantenimientos y fechas de Dekra CR guardados de los vehículos.']}[t];
 $('titulo').textContent=$('crumb').textContent=T[0];$('desc').textContent=T[1];
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
 const hist=t==='historial'||t==='histcarros';
 $('form').hidden=$('ftitle').hidden=hist||t==='carros';
-$('hbar').hidden=$('list').hidden=$('hbar2').hidden=$('list2').hidden=!hist;
+$('hbar').hidden=$('list').hidden=$('hbar2').hidden=$('list2').hidden=$('filtros').hidden=!hist;
 $('mbox').hidden=hist;$('dbox').hidden=t!=='carros';
 $('hbar').querySelector('h2').textContent=t==='histcarros'?'Historial de mantenimientos':'Historial de revisión';
 $('hbar2').querySelector('h2').textContent=t==='histcarros'?'Historial de Dekra CR':'Historial de mantenimientos';
@@ -470,7 +498,7 @@ if(has('proxim','vence','venc','siguiente','pendiente','mantenimiento','alerta',
 if(l.length)return 'En los próximos '+DIAS_AVISO+' días (o ya vencidos):\n'+lineas(l);
 const n=fl.find(x=>x.d>=0);return 'No hay nada vencido ni por vencer en los próximos '+DIAS_AVISO+' días.'+(n?'\nLo siguiente es:\n'+lineas([n]):'')}
 if(has('cuantos','cantidad','total'))return 'Hay '+data.planta.length+' registro'+(data.planta.length===1?'':'s')+' de planta, '+data.carros.length+' de carros y '+data.dekra.length+' de Dekra CR.';
-if(has('csv','descargar','exportar','excel'))return 'En Historial planta o Historial carros está el botón "Descargar CSV".';
+if(has('csv','descargar','exportar','excel'))return 'En Historial planta o Historial carros está el botón "Descargar CSV". También puede usar "Imprimir / PDF". El administrador tiene "Descargar respaldo" en el menú del círculo de arriba a la derecha.';
 if(has('cerrar sesion','salir','logout'))return 'Presione el círculo con su inicial, arriba a la derecha, y elija "Cerrar sesión".';
 if(has('contrasena','clave','password'))return 'Para cambiarla, cierre sesión desde el círculo de arriba a la derecha y use "Olvidé mi contraseña" en la pantalla de ingreso. Si es su primer ingreso con una contraseña temporal, la página le pide crear la nueva.';
 if(has('invitar','usuario','acceso','permiso','administrador'))return rol==='admin'?'Presione el círculo con su inicial → Configuración. Escriba el correo y el permiso. Marque la casilla si quiere crear la cuenta con una contraseña temporal, sin enviar correo. Con "Quitar" se elimina la cuenta.':'Los accesos los maneja el administrador ('+ADMIN+'). Pídale que lo agregue.';
@@ -491,7 +519,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('botpanel').hidd
 const ADMIN='crodriguez@vinet.co.cr';
 let rol='sin',yoMail='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
-$('tcfg').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
+$('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
 const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta')}
 function acceso(mail){
 yoMail=mail;
