@@ -185,6 +185,15 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 @media print{aside,.topw,#bot,#aviso,.banner,.imp,#csv,.filtros,form,#filter,td:last-child,th:last-child,#menu,canvas{display:none!important}
 body,main{background:#fff!important;color:#000!important}.app{display:block!important}main{padding:0!important;max-width:none!important}
 .bar{margin-top:14px}.tw{overflow:visible!important}table{font-size:10px}}
+#bot3d{display:none}
+#bot.ok3d #botbtn{width:96px;height:108px;border-radius:0;background:none;border:0;box-shadow:none;animation:none;overflow:visible;cursor:pointer}
+#bot.ok3d #botbtn svg{display:none}
+#bot.ok3d #bot3d{display:block;width:96px;height:108px;filter:drop-shadow(0 8px 10px #0005)}
+#bot.ok3d #botbtn:hover svg{animation:none}
+#bot.ok3d #botpanel{bottom:116px}
+#bot.ok3d{right:10px;bottom:8px}
+.botav{position:relative}
+.botav img{position:absolute;left:50%;top:50%;width:52px;height:58px;max-width:none;transform:translate(-50%,-50%) translateY(6px)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -195,8 +204,8 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
 <div id="aviso" role="alertdialog" aria-modal="true" aria-labelledby="avtit" aria-describedby="avsub" hidden><div class="avbox"><div class="avhead"><span class="avico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div><h2 id="avtit">¡Alerta de mantenimiento!</h2><p id="avsub"></p></div></div><div id="avlist"></div><div class="avbtn"><button type="button" id="avver" class="primary">Ver detalle</button><button type="button" id="avcerrar">Cerrar</button></div></div></div>
-<div id="bot" hidden><button type="button" id="botbtn" aria-label="Abrir asistente" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></button>
-<div id="botpanel" role="dialog" aria-label="Asistente de bitácoras" hidden><div class="bothead"><span class="botav"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></span><div><b>Asistente vinet.</b><small>Su piloto de bitácoras</small></div><button type="button" id="botx" aria-label="Cerrar asistente">×</button></div>
+<div id="bot" hidden><button type="button" id="botbtn" aria-label="Abrir asistente" aria-expanded="false"><canvas id="bot3d" width="96" height="108" aria-hidden="true"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></button>
+<div id="botpanel" role="dialog" aria-label="Asistente de bitácoras" hidden><div class="bothead"><span class="botav" id="botav"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></span><div><b>Asistente vinet.</b><small>Responde con los datos de las bitácoras</small></div><button type="button" id="botx" aria-label="Cerrar asistente">×</button></div>
 <div id="botmsgs" aria-live="polite"></div><div id="botchips"></div>
 <form id="botform"><input id="botin" placeholder="Escriba su pregunta…" autocomplete="off" maxlength="200" aria-label="Pregunta"><button class="primary">Enviar</button></form></div></div>
 <div class="app">
@@ -511,14 +520,56 @@ function botPreguntar(q){q=q.trim();if(!q)return;botMsg(q,'user');setTimeout(()=
 function botChips(){const c=$('botchips');c.textContent='';
 for(const q of ['¿Qué vence pronto?','¿Hay algo vencido?','Estado de la planta',...[...new Set(['ACC-280','CL349879',...carros()])].slice(0,4).map(n=>'Estado de '+n),'¿Cómo agrego un registro?']){const b=el('button',q);b.type='button';b.onclick=()=>botPreguntar(q);c.append(b)}}
 function botAbrir(ab){const p=$('botpanel');p.hidden=!ab;$('botbtn').setAttribute('aria-expanded',String(ab));
-if(ab){if(!$('botmsgs').children.length)botMsg('¡Hola! Soy su piloto de bitácoras 🏁 Respondo con los datos registrados. Elija una opción o escriba su pregunta.','bot');botChips();$('botin').focus()}}
+if(ab){if(!$('botmsgs').children.length)botMsg('¡Hola! Soy su asistente de bitácoras 🤖 Respondo con los datos registrados. Elija una opción o escriba su pregunta.','bot');botChips();$('botin').focus()}}
 $('botbtn').onclick=()=>botAbrir($('botpanel').hidden);
 $('botx').onclick=()=>botAbrir(false);
 $('botform').onsubmit=e=>{e.preventDefault();const i=$('botin');botPreguntar(i.value);i.value=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('botpanel').hidden&&$('aviso').hidden)botAbrir(false)});
+var bot3dEst=0;
+function bot3dIniciar(){if(bot3dEst)return;bot3dEst=1;const s=document.createElement('script');s.src='three.min.js';s.onload=bot3dMontar;s.onerror=()=>{};document.head.append(s)}
+function bot3dMontar(){try{
+const T=window.THREE,cv=$('bot3d'),W=96,H=108;
+const R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(W,H,false);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,W/H,.1,50);cam.position.set(0,.1,8.6);
+sc.add(new T.HemisphereLight(0xffffff,0x5a7ab0,1));
+const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,4,6);sc.add(dl);
+const rim=new T.PointLight(0x39c5ff,1.1,25);rim.position.set(-4,1,3);sc.add(rim);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.35,metalness:.25},o||{}));
+const glow=(c,i)=>M(c,{emissive:c,emissiveIntensity:i,roughness:.4});
+const mesh=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);return o};
+const root=new T.Group();sc.add(root);
+root.add(mesh(new T.CapsuleGeometry(.6,.45,8,24),M(0xe9eef7),0,-1.3,0));
+const luz=mesh(new T.CylinderGeometry(.2,.2,.06,24),glow(0x3563ad,1),0,-1.2,.6);luz.rotation.x=Math.PI/2;root.add(luz);
+const halo=mesh(new T.SphereGeometry(.62,24,12),new T.MeshBasicMaterial({color:0x39c5ff,transparent:true,opacity:.35}),0,-2.28,0);halo.scale.set(1,.14,1);root.add(halo);
+const brazo=(lado)=>{const p=new T.Group();p.position.set(lado*.74,-.85,0);p.add(mesh(new T.CapsuleGeometry(.16,.42,6,16),M(0xcfd8e6),lado*.1,-.36,0));p.rotation.z=lado*.22;root.add(p);return p};
+const bi=brazo(-1),bd=brazo(1);
+const hd=new T.Group();hd.position.y=.5;root.add(hd);
+const cab=mesh(new T.SphereGeometry(1,40,28),M(0xf4f7fc),0,0,0);cab.scale.set(1.15,.95,1);hd.add(cab);
+const cara=mesh(new T.SphereGeometry(.8,32,20),M(0x0b1a33,{roughness:.12,metalness:.65}),0,0,.68);cara.scale.set(1,.72,.5);hd.add(cara);
+const ojos=[-1,1].map(l=>{const o=mesh(new T.SphereGeometry(.14,16,12),glow(0x7ff3ff,1.6),l*.34,.06,1);o.scale.set(1,1.35,.6);hd.add(o);return o});
+const sonrisa=mesh(new T.TorusGeometry(.2,.028,8,24,Math.PI),glow(0x7ff3ff,1.2),0,-.17,1.04);sonrisa.rotation.z=Math.PI;hd.add(sonrisa);
+for(const l of [-1,1]){const e=mesh(new T.CylinderGeometry(.2,.2,.26,24),M(0x3563ad),l*1.17,0,0);e.rotation.z=Math.PI/2;hd.add(e)}
+hd.add(mesh(new T.CylinderGeometry(.045,.045,.45,10),M(0xaab6c8),0,1.15,0));
+const bola=mesh(new T.SphereGeometry(.13,16,12),glow(0xe0293a,1.2),0,1.42,0);hd.add(bola);
+let mx=0,my=0,hover=false,t0=performance.now();const reducir=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=Math.max(-1,Math.min(1,(e.clientX-(b.left+W/2))/450));my=Math.max(-1,Math.min(1,(e.clientY-(b.top+H/2))/450))});
+$('botbtn').addEventListener('pointerenter',()=>hover=true);$('botbtn').addEventListener('pointerleave',()=>hover=false);
+function cuadro(now){const t=(now-t0)/1000;
+root.position.y=reducir?0:Math.sin(t*2)*.09;
+if(!reducir){hd.rotation.y+=(mx*.75-hd.rotation.y)*.1;hd.rotation.x+=(my*.45-hd.rotation.x)*.1;
+const par=(t%4.2)>4.08?.1:1;for(const o of ojos)o.scale.y=1.35*par;
+bd.rotation.z=hover?.9+Math.sin(t*10)*.45:1*.22;bola.material.emissiveIntensity=1.2+Math.sin(t*4)*.6}
+R.render(sc,cam)}
+cuadro(t0);
+let fotoOk=false;function foto(){if(fotoOk)return;fotoOk=true;try{const im=new Image();im.alt='';im.src=cv.toDataURL('image/png');$('botav').textContent='';$('botav').append(im)}catch(e){}}
+$('bot').classList.add('ok3d');cuadro(performance.now());foto();
+if(!reducir){(function bucle(now){if(!document.hidden&&!$('bot').hidden)cuadro(now);requestAnimationFrame(bucle)})(performance.now())}
+else{$('botbtn').addEventListener('pointerenter',()=>cuadro(performance.now()))}
+}catch(e){console.warn('Robot 3D no disponible',e)}}
 const ADMIN='crodriguez@vinet.co.cr';
 let rol='sin',yoMail='',avisado=false;const cargado={};
-function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
+function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
 const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta')}
 function acceso(mail){
