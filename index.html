@@ -146,7 +146,7 @@ aside>*:not(#net){position:relative;z-index:1}
 nav button{background:#072f46eb;border-left:3px solid #ffffff40;margin-bottom:5px}
 nav button:hover{background:#0b4261f5}
 nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
-#bot{position:fixed;right:18px;bottom:18px;z-index:40}
+#bot{position:fixed;left:18px;bottom:18px;z-index:40}
 #botbtn{width:58px;height:58px;padding:0;border-radius:50%;background:linear-gradient(135deg,#3563ad,#0c7c86);border:2px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px #0006;animation:botp 2.6s ease-out infinite}
 #botbtn{overflow:hidden}
 #botbtn svg{width:50px;height:50px;margin-top:6px}
@@ -157,7 +157,7 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 @media(prefers-reduced-motion:reduce){.ojo,#botbtn:hover svg{animation:none}}
 @keyframes botp{0%{box-shadow:0 6px 20px #0006,0 0 0 0 #3563adaa}100%{box-shadow:0 6px 20px #0006,0 0 0 18px #3563ad00}}
 @media(prefers-reduced-motion:reduce){#botbtn{animation:none}}
-#botpanel{position:absolute;right:0;bottom:70px;width:min(370px,calc(100vw - 36px));height:min(540px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0006;overflow:hidden}
+#botpanel{position:absolute;left:0;bottom:70px;width:min(370px,calc(100vw - 36px));height:min(540px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0006;overflow:hidden}
 .bothead{display:flex;gap:10px;align-items:center;background:linear-gradient(100deg,#0b1a33,#142a50);color:#fff;padding:12px 14px}
 .bothead small{display:block;color:#9fd8ee;font-size:.72rem}
 .botav{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff22;flex:none}
@@ -190,8 +190,9 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 #bot.ok3d #botbtn svg{display:none}
 #bot.ok3d #bot3d{display:block;width:150px;height:170px;filter:drop-shadow(0 8px 10px #0005)}
 #bot.ok3d #botbtn:hover svg{animation:none}
-#bot.ok3d #botpanel{bottom:176px;height:min(540px,calc(100vh - 200px))}
-#bot.ok3d{right:10px;bottom:8px}
+#bot.ok3d #botpanel{left:218px;bottom:0;height:min(540px,calc(100vh - 40px))}
+@media(max-width:700px){#bot.ok3d #botpanel{left:0;bottom:176px;height:min(540px,calc(100vh - 200px))}}
+#bot.ok3d{left:10px;bottom:8px}
 .botav{position:relative}
 .botav img{position:absolute;left:50%;top:50%;width:56px;height:63px;max-width:none;transform:translate(-50%,-50%) translateY(11px)}
 button[role=tab][hidden]{display:none!important}
