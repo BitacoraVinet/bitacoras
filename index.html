@@ -271,7 +271,7 @@ body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block
 <div id="cfg" hidden>
 <h2>Accesos de usuarios</h2>
 <p>Escriba el correo y el permiso. Se le enviará una invitación para que cree su contraseña, o marque la casilla para crear la cuenta con una contraseña temporal que usted le entrega.</p>
-<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar y editar</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full chkbox" id="aseccs"></div><div class="full"><button class="primary">Guardar acceso</button></div></form>
+<form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar, editar y borrar</option><option value="operador">Puede anotar y editar, no borra</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full chkbox" id="aseccs"></div><div class="full"><button class="primary">Guardar acceso</button></div></form>
 <p id="amsg" role="status"></p>
 <ul id="alist"></ul>
 </div>
@@ -363,7 +363,7 @@ if(modo){editm=r.id;mformulario(r);$('mform').scrollIntoView();return}
 edit=r.id;formulario(r);$('form').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
 try{await db.collection(modo==='dekra'?'dekra':coleccion()).doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
-return [ed,del]}
+return rol==='operador'?[ed]:[ed,del]}
 function tabla(ul,rows,modo){
 const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['prox','Próxima revisión'],['obs','Observaciones']]:modo==='carros'?[['fecha','Fecha'],['carro','Carro'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['km','Km día de mantenimiento'],['taller','Taller'],['prox','Próxima fecha'],['proxkm','Próximo km'],['obs','Observaciones']]:modo?[['fecha','Fecha'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['prox','Próximo mant.']]:[['fecha','Fecha'],['resp','Responsable'],['frecarga','Fecha gas recargado'],['recargado','Gas recargado'],['l1','Amperaje (A)'],['obs','Observaciones']];
 const t=el('table',null,modo==='dekra'?'tk':modo==='carros'?'tc':''),h=t.createTHead().insertRow(),body=t.createTBody();
@@ -591,7 +591,7 @@ if(has('csv','descargar','exportar','excel'))return 'En Historial planta o Histo
 if(has('cerrar sesion','salir','logout'))return 'Presione el círculo con su inicial, arriba a la derecha, y elija "Cerrar sesión".';
 if(has('contrasena','clave','password'))return 'Para cambiarla, cierre sesión desde el círculo de arriba a la derecha y use "Olvidé mi contraseña" en la pantalla de ingreso. Si es su primer ingreso con una contraseña temporal, la página le pide crear la nueva.';
 if(has('invitar','usuario','acceso','permiso','administrador'))return rol==='admin'?'Presione el círculo con su inicial → Configuración. Escriba el correo y el permiso. Marque la casilla si quiere crear la cuenta con una contraseña temporal, sin enviar correo. Con "Quitar" se elimina la cuenta.':'Los accesos los maneja el administrador ('+ADMIN+'). Pídale que lo agregue.';
-if(has('editar','borrar','eliminar','corregir'))return 'En los historiales o en la tabla de mantenimientos use "Editar" para corregir un registro o "Borrar" (pide confirmar) para eliminarlo.';
+if(has('editar','borr','elimin','corregir'))return 'En los historiales o en la tabla de mantenimientos use "Editar" para corregir un registro.'+(rol==='operador'?' Su permiso no incluye borrar registros; si hace falta, pídalo a '+ADMIN+'.':' Use "Borrar" (pide confirmar) para eliminarlo.')+'';
 if(has('agregar','anotar','registrar','registro','guardar','nuevo','como'))return 'En Planta eléctrica llene el formulario y presione "Guardar registro" o "Guardar mantenimiento". En Carros elija el carro y complete el mantenimiento o la fecha de Dekra CR. Todo queda en los historiales.';
 if(has('fecha','hoy','dia es'))return 'Hoy es '+fch(hoy())+'.';
 return 'No estoy seguro de haber entendido. Puedo ayudarle con mantenimientos, la planta, los carros y Dekra CR. Escriba "ayuda" para ver ejemplos.'}
@@ -686,15 +686,19 @@ function cajasSecc(c,sel){c.textContent='';
 const g=el('div',null,'chks');
 for(const [k,n] of SECC){const l=el('label',null,'chk'),i=document.createElement('input');i.type='checkbox';i.value=k;i.checked=i.defaultChecked=!sel||sel.includes(k);l.append(i,' '+n);g.append(l)}
 c.append(el('b','Secciones que puede ver'),g)}
+const ROLES={admin:'Administrador',editor:'Puede anotar, editar y borrar',operador:'Puede anotar y editar, no borra',lector:'Solo lectura',sin:'Sin acceso'};
 function detalleSecc(a){
 const d=document.createElement('details'),sel=Array.isArray(a.secciones)?a.secciones:null;
 d.open=abiertos.has(a.correo);d.ontoggle=()=>{d.open?abiertos.add(a.correo):abiertos.delete(a.correo)};
-d.append(el('summary','Secciones: '+(sel?sel.length+' de '+SECC.length:'todas')));
+d.append(el('summary','Permiso y secciones: '+(sel?sel.length+' de '+SECC.length:'todas')));
+const lp=el('label','Permiso'),sp=el('select');
+for(const k of ['admin','editor','operador','lector']){const o=new Option(ROLES[k],k);sp.add(o)}
+sp.value=ROLES[a.rol]&&a.rol!=='sin'?a.rol:'lector';lp.append(sp);
 const cj=el('div');cajasSecc(cj,sel);
-const g=el('button','Guardar secciones');g.type='button';
+const g=el('button','Guardar cambios');g.type='button';
 g.onclick=async()=>{const s=[...cj.querySelectorAll('input:checked')].map(i=>i.value);g.disabled=true;
-try{await db.collection('accesos').doc(a.correo).update({secciones:s});$('amsg').textContent='Se guardaron las secciones de '+a.correo+'.'}catch(e){$('amsg').textContent='No se pudieron guardar las secciones.'}g.disabled=false};
-d.append(cj,g);return d}
+try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:s});$('amsg').textContent='Se guardaron los cambios de '+a.correo+'.'}catch(e){$('amsg').textContent='No se pudieron guardar los cambios.'}g.disabled=false};
+d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
 const ucampos=()=>[F('fecha','Fecha','date',{req:1}),F('hsalida','Hora salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible','select',{o:COMB}),F('hregreso','Hora regreso','time'),F('obs','Observaciones','area')];
@@ -745,7 +749,7 @@ const ed=el('button','Editar'),del=el('button','Borrar');
 ed.onclick=()=>{editu=r.id;uformulario(r);$('uform').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
 try{await db.collection('uso').doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
-td.append(ed,' ',del)}
+td.append(ed);if(rol!=='operador')td.append(' ',del)}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
 $('ufilter').onchange=e=>{ufil=e.target.value;ulista()};
 ['ubuscar','udesde','uhasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='uso')ulista()}));
@@ -765,7 +769,7 @@ const ADMIN='crodriguez@vinet.co.cr';
 var rol='sin',yoMail='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
-const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',{admin:'Administrador',editor:'Puede anotar y editar',lector:'Solo lectura',sin:'Sin acceso'}[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta');aplicarSecc()}
+const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',ROLES[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta');aplicarSecc()}
 function acceso(mail){
 yoMail=mail;
 $('avatar').textContent=(mail[0]||'?').toUpperCase();$('perfil').hidden=false;
@@ -774,21 +778,21 @@ if(admin)ponerRol('admin');
 db.collection('accesos').onSnapshot(s=>{const lista=s.docs.map(d=>({...d.data(),correo:d.id}));pintarAccesos(lista);
 if(admin)return;
 const yo=lista.find(a=>a.correo===mail);
-mis=Array.isArray(yo?.secciones)?yo.secciones:null;ponerRol(yo?(['admin','editor'].includes(yo.rol)?yo.rol:'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
+mis=Array.isArray(yo?.secciones)?yo.secciones:null;ponerRol(yo?(['admin','editor','operador'].includes(yo.rol)?yo.rol:'lector'):'sin','La cuenta '+mail+' no tiene acceso. Pídalo a '+ADMIN+'.')},()=>{if(!admin)ponerRol('sin','No tiene acceso. Pídalo a '+ADMIN+'.')})}
 const errAcc=(m)=>$('amsg').textContent=m||'No se pudo guardar el acceso.';
 function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
 b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+(d?.error||''))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
-li.append(el('span',a.correo+' · '+(a.rol==='admin'?'Administrador':a.rol==='editor'?'Puede anotar y editar':'Solo lectura')),b);if(a.rol!=='admin')li.append(detalleSecc(a));ul.append(li)}}
+li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),b);li.append(detalleSecc(a));ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
 btn.disabled=true;$('amsg').textContent='Enviando…';
 const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=f.temp.checked?Array.from(crypto.getRandomValues(new Uint32Array(12)),n=>A[n%A.length]).join(''):undefined;
-const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value,redirectTo:location.origin+location.pathname,clave}});
+const {data,error}=await sb.functions.invoke('invitar',{body:{correo,rol:f.rol.value==='operador'?'editor':f.rol.value,redirectTo:location.origin+location.pathname,clave}});
 btn.disabled=false;
 if(error||data?.error)return errAcc('No se pudo guardar el acceso. '+(data?.error||''));
-const selS=[...document.querySelectorAll('#aseccs input:checked')].map(i=>i.value);let avS='';try{await db.collection('accesos').doc(correo).update({secciones:selS})}catch(e){avS=' No se pudieron guardar las secciones: ajústelas en la lista de abajo.'}
+const selS=[...document.querySelectorAll('#aseccs input:checked')].map(i=>i.value);let avS='';try{await db.collection('accesos').doc(correo).update(Object.assign({secciones:selS},f.rol.value==='operador'?{rol:'operador'}:{}))}catch(e){avS=' No se pudieron guardar las secciones: ajústelas en la lista de abajo.'}
 f.reset();$('amsg').textContent=data?.aviso?correo+': '+data.aviso:clave?'Cuenta '+(data?.reiniciada?'reiniciada':'creada')+' para '+correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.':'Invitación enviada a '+correo+'.';$('amsg').textContent+=avS};
 const av=$('avatar'),pm=$('pmenu');
 const cerrarMenu=()=>{pm.hidden=true;av.setAttribute('aria-expanded','false')};
