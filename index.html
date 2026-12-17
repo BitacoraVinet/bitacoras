@@ -214,6 +214,10 @@ button[role=tab][hidden]{display:none!important}
 body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block}
 #ublanco table{width:100%;border-collapse:collapse}#ublanco th{background:#333;color:#fff}#ublanco td{border:1px solid #666;height:30px}
 .firma{height:26px}}
+#cpass{position:fixed;inset:0;z-index:70;background:#0b1a33cc;display:grid;place-items:center;padding:16px;overflow:auto}
+#cpass[hidden]{display:none!important}
+.cpbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(380px,100%);display:grid;gap:10px}
+body.lector #cpform{display:grid!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -224,6 +228,7 @@ body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
 <div id="aviso" role="alertdialog" aria-modal="true" aria-labelledby="avtit" aria-describedby="avsub" hidden><div class="avbox"><div class="avhead"><span class="avico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div><h2 id="avtit">¡Alerta de mantenimiento!</h2><p id="avsub"></p></div></div><div id="avlist"></div><div class="avbtn"><button type="button" id="avver" class="primary">Ver detalle</button><button type="button" id="avcerrar">Cerrar</button></div></div></div>
+<div id="cpass" role="dialog" aria-modal="true" aria-labelledby="cptit" hidden><form id="cpform" class="cpbox"><h2 id="cptit">Cambiar mi contraseña</h2><label>Nueva contraseña (mínimo 8)<input name="p1" type="password" autocomplete="new-password" required></label><label>Repita la contraseña<input name="p2" type="password" autocomplete="new-password" required></label><p id="cpmsg" role="status"></p><div><button class="primary">Guardar</button> <button type="button" id="cpcan">Cancelar</button></div></form></div>
 <div id="bot" hidden><button type="button" id="botbtn" aria-label="Abrir asistente" aria-expanded="false"><canvas id="bot3d" width="150" height="170" aria-hidden="true"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></button>
 <div id="botpanel" role="dialog" aria-label="Asistente de bitácoras" hidden><div class="bothead"><span class="botav" id="botav"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></span><div><b>Asistente vinet.</b><small>Responde con los datos de las bitácoras</small></div><button type="button" id="botx" aria-label="Cerrar asistente">×</button></div>
 <div id="botmsgs" aria-live="polite"></div><div id="botchips"></div>
@@ -243,7 +248,7 @@ body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block
 <nav id="menu"></nav>
 </aside>
 <div>
-<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
+<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="tpass">Cambiar mi contraseña</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
 <main>
 <div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
 <div class="stats" id="stats"></div>
@@ -558,7 +563,7 @@ if(!rs.length&&!d&&!u)return n+': todavía no hay registros.';
 return [n,'• Próximo mantenimiento: '+(m?cuando(m.prox)+(m.proxkm?', a los '+m.proxkm+' km':''):'sin fecha anotada'),
 '• Último km de mantenimiento: '+(k?k.km+' km ('+fch(k.fecha)+')':'sin dato'),
 '• Próxima revisión Dekra CR: '+(d?cuando(d.prox):'sin fecha anotada'),
-l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):'',u?'• Último uso: '+fch(u.fecha)+' · '+(u.conductor||'—')+(u.hsalida?' · salida '+u.hsalida:'')+(u.hregreso?' · regreso '+u.hregreso:' · aún sin regreso'):''].filter(Boolean).join('\n')}
+l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):'',u?'• Último uso: '+fch(u.fecha)+' · '+(u.conductor||'—')+(u.hsalida?' · salida '+u.hsalida:'')+(u.combustible?' · combustible '+u.combustible+(u.combustibler?' → '+u.combustibler:''):'')+(u.hregreso?' · regreso '+(u.fregreso?fch(u.fregreso)+' ':'')+u.hregreso:' · aún sin regreso'):''].filter(Boolean).join('\n')}
 function infoPlanta(){const m=ultReg(data.planta,'prox'),a=ultReg(data.planta,'l1'),g=ultReg(data.planta,'frecarga')||ultReg(data.planta,'recargado'),l=ultReg(data.planta);
 if(!data.planta.length)return 'Planta eléctrica: todavía no hay registros.';
 return ['Planta eléctrica','• Próximo mantenimiento: '+(m?cuando(m.prox):'sin fecha anotada'),
@@ -702,7 +707,7 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const ucampos=()=>[F('fecha','Fecha','date',{req:1}),F('hsalida','Hora salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible','select',{o:COMB}),F('hregreso','Hora regreso','time'),F('obs','Observaciones','area')];
+const ucampos=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('fregreso','Fecha de regreso','date'),F('hregreso','Hora de regreso','time'),F('combustibler','Combustible de regreso','select',{o:COMB}),F('obs','Observaciones','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
 function uformulario(vals){vals=vals||{};
@@ -721,7 +726,10 @@ bb.onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);hayFirma=false};
 lab.append(el('span','Firma del conductor (con el dedo o el mouse)'),cv,bb);f.insertBefore(lab,f.lastElementChild)}
 $('uform').onsubmit=async e=>{e.preventDefault();
 if(!db)return $('msg').textContent='No se puede guardar aquí. Abra la página publicada con su cuenta.';
-const r=Object.fromEntries(new FormData(e.target));r.conductor=(r.conductor||'').trim();
+const r=Object.fromEntries(new FormData(e.target));r.conductor=(r.conductor||'').trim();r.cedula=(r.cedula||'').trim();
+if(r.hregreso&&!r.fregreso)r.fregreso=r.fecha;
+if(r.fregreso&&!r.hregreso){$('msg').textContent='Falta la hora de regreso.';return $('msg').scrollIntoView()}
+if(r.fregreso&&r.fecha&&r.fregreso<r.fecha){$('msg').textContent='La fecha de regreso no puede ser anterior a la fecha de salida.';return $('msg').scrollIntoView()}
 r.firma=hayFirma?$('ufirma').toDataURL('image/png'):'';
 const id=editu||Date.now().toString(36)+Math.random().toString(36).slice(2,6),btn=e.submitter;btn.disabled=true;
 try{const d=db.collection('uso').doc(id);await(editu?d.update(r):d.set(r));editu=null;uformulario();$('msg').textContent=''}
@@ -738,14 +746,14 @@ $('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' 
 if(!rows.length){caja.append(el('li',base.length?'Ningún registro coincide con la búsqueda.':'Todavía no hay registros de uso.'));return}
 utabla(caja,rows)}
 function utabla(ul,rows){
-const cols=[['fecha','Fecha'],['hsalida','Hora salida'],['conductor','Conductor'],['placa','Placa'],['combustible','Combustible'],['obs','Observaciones'],['hregreso','Hora regreso']];
+const cols=[['fecha','Fecha salida'],['hsalida','Hora salida'],['conductor','Conductor'],['cedula','Cédula'],['placa','Placa'],['combustible','Combustible salida'],['obs','Observaciones'],['fregreso','Fecha regreso'],['hregreso','Hora regreso'],['combustibler','Combustible regreso']];
 const t=el('table',null,'tu'),h=t.createTHead().insertRow(),body=t.createTBody();
 for(const [,n] of [...cols,['','Firma'],['','Acciones']])h.append(el('th',n));
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
-for(const [k] of cols)tr.append(el('td',k==='fecha'?fch(r.fecha):r[k]||'—'));
+for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='fregreso'?fch(r[k]):r[k]||'—'));
 const tf=tr.insertCell();if(firmaOk(r.firma)){const im=new Image();im.src=r.firma;im.alt='Firma de '+(r.conductor||'');im.className='firma';tf.append(im)}else tf.textContent='—';
 const td=tr.insertCell();
-if(abierto){const b=el('button','Registrar regreso');b.onclick=async()=>{b.disabled=true;try{await db.collection('uso').doc(r.id).update({hregreso:ahora()})}catch(e){b.disabled=false;$('msg').textContent='No se pudo guardar el regreso.'}};td.append(b,' ')}
+if(abierto){const b=el('button','Registrar regreso');b.onclick=()=>{editu=r.id;uformulario(Object.assign({},r,{fregreso:hoy(),hregreso:ahora()}));$('uform').scrollIntoView();const c=$('uform').elements.combustibler;if(c)c.focus()};td.append(b,' ')}
 const ed=el('button','Editar'),del=el('button','Borrar');
 ed.onclick=()=>{editu=r.id;uformulario(r);$('uform').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
@@ -760,8 +768,8 @@ const txt='\ufeff'+[cs.map(c=>c.l),...[...data.uso].sort((a,b)=>((b.fecha||'')+(
 bajar('uso-de-carros-'+hoy()+'.csv',txt,'text/csv;charset=utf-8')};
 $('ublancoBtn').onclick=()=>{const c=$('ublanco');c.textContent='';
 const t=el('table',null,'tu'),h=t.createTHead().insertRow();
-for(const n of ['Fecha','Hora Salida','Conductor','Placa','Combustible','Observaciones','Hora Regreso','Firma'])h.append(el('th',n));
-const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<8;j++)tr.insertCell().textContent='\u00a0'}
+for(const n of ['Fecha salida','Hora salida','Conductor','Cédula','Placa','Comb. salida','Observaciones','Fecha regreso','Hora regreso','Comb. regreso','Firma'])h.append(el('th',n));
+const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<11;j++)tr.insertCell().textContent='\u00a0'}
 c.append(t);document.body.classList.add('p-blanco');window.print()};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
 cajasSecc($('aseccs'),null);
@@ -773,7 +781,15 @@ if(c&&typeof c.json==='function'){const st=c.status;let m='';try{const j=await c
 const pista=st===401?' Pista: en Supabase, Edge Functions → invitar → Details, desactive "Verify JWT with legacy secret" y vuelva a probar.':st===404?' Pista: la función "invitar" no está desplegada.':st===403?' Pista: solo un administrador puede hacer esto.':'';
 return '['+st+'] '+m+pista}}catch(e){}
 const m=String((error&&error.message)||'');
-return /fetch|send a request|network/i.test(m)?'No se pudo contactar la función. Revise en Supabase que "invitar" esté desplegada y sin errores (Edge Functions → invitar → Logs).':m}const ADMIN='crodriguez@vinet.co.cr';
+return /fetch|send a request|network/i.test(m)?'No se pudo contactar la función. Revise en Supabase que "invitar" esté desplegada y sin errores (Edge Functions → invitar → Logs).':m}$('tpass').onclick=()=>{$('cpmsg').textContent='';$('cpform').reset();$('cpass').hidden=false;$('cpform').p1.focus()};
+$('cpcan').onclick=()=>{$('cpass').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cpass').hidden)$('cpass').hidden=true});
+$('cpform').onsubmit=async e=>{e.preventDefault();const p=e.target.p1.value;
+if(p.length<8)return $('cpmsg').textContent='Debe tener al menos 8 caracteres.';
+if(p!==e.target.p2.value)return $('cpmsg').textContent='Las contraseñas no coinciden.';
+const {error}=await sb.auth.updateUser({password:p,data:{cambiar:false}});
+if(error)return $('cpmsg').textContent='No se pudo guardar. '+error.message;
+$('cpmsg').textContent='Listo, su contraseña se cambió.';setTimeout(()=>{$('cpass').hidden=true},1400)};const ADMIN='crodriguez@vinet.co.cr';
 var rol='sin',yoMail='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
