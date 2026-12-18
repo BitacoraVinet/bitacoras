@@ -54,7 +54,7 @@ small{color:#6b7886}
 </main>
 <script>
 const URL_API='https://cxxzfsmhztogkevscsmu.supabase.co',KEY='sb_publishable_qbLW5rps0lYFPEd8dERFKw_UNItj3PA';
-const PLACAS=['ACC-280','CL349879'],COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
+const PLACAS=['ACC-280','CL349879'],PT={'ACC-280':'ACC-280 Vitara'},pt=p=>PT[p]||p,COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const $=i=>document.getElementById(i);
 function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -67,7 +67,7 @@ const j=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error(j.message||('No se pudo completar (error '+r.status+').'));return j}
 let correo='',nombre='',modo='salida',pend=[],pad=null;
 function campo(tit,tipo,nombre,val,opts){const l=el('label',tit);let i;
-if(opts){i=el('select');opts.forEach(o=>i.add(new Option(o||'—',o)))}else if(tipo==='area')i=el('textarea');else{i=el('input');i.type=tipo}
+if(opts){i=el('select');opts.forEach(o=>i.add(new Option((nombre==='placa'?pt(o):o)||'—',o)))}else if(tipo==='area')i=el('textarea');else{i=el('input');i.type=tipo}
 i.name=nombre;if(val!=null&&val!=='')i.value=val;if(tipo==='number'){i.inputMode='decimal';i.step='any';i.min=0}
 l.append(i);return l}
 function crearPad(tit){const d=el('div',null,'padf'),cv=el('canvas'),b=el('button','Borrar firma');cv.width=600;cv.height=150;b.type='button';
@@ -84,16 +84,16 @@ $('bs').setAttribute('aria-pressed',String(modo==='salida'));$('be').setAttribut
 $('be').textContent='Registrar entrada'+(pend.length?' ('+pend.length+')':'');
 if(modo==='salida'){
 const a=el('div',null,'fila');a.append(campo('Fecha de salida','date','fecha',hoy()),campo('Hora de salida','time','hsalida',ahora()));
-f.append(a,campo('Cédula','text','cedula',g('fd')),campo('Placa','select','placa','',['',...PLACAS]),
+f.append(a,campo('Cédula','text','cedula',g('fd')),campo('Placa','select','placa','',['',...PLACAS]),campo('Motivo de salida','text','motivo'),
 campo('Kilometraje de salida','number','kmsal'),campo('Combustible de salida','select','combustible','',COMB),campo('Observaciones','area','obs'));
 pad=crearPad('Firma de salida (con el dedo)');f.append(pad.el,el('button','Guardar salida','pri'));
-f.elements.placa.required=f.elements.fecha.required=f.elements.hsalida.required=true}
+f.elements.motivo.maxLength=120;f.elements.motivo.required=f.elements.placa.required=f.elements.fecha.required=f.elements.hsalida.required=true}
 else{
 const sel=el('select');sel.name='id';sel.required=true;
 sel.add(new Option(pend.length?'Elija el vehículo que está entrando…':'No hay vehículos pendientes de entrada',''));
-pend.forEach(p=>sel.add(new Option(p.placa+' · '+(p.conductor||'—')+' · salió '+fch(p.fecha)+' '+p.hsalida,p.id)));
+pend.forEach(p=>sel.add(new Option(pt(p.placa)+' · '+(p.conductor||'—')+' · salió '+fch(p.fecha)+' '+p.hsalida,p.id)));
 const l=el('label','Vehículo que regresa');l.append(sel);const res=el('p',null,'res');res.hidden=true;
-sel.onchange=()=>{const p=pend.find(x=>x.id===sel.value);res.hidden=!p;if(p)res.textContent='Salió el '+fch(p.fecha)+' a las '+p.hsalida+' · Conductor: '+(p.conductor||'—')+(p.kmsal?' · Km de salida: '+p.kmsal:'')+(p.combustible?' · Combustible: '+p.combustible:'')};
+sel.onchange=()=>{const p=pend.find(x=>x.id===sel.value);res.hidden=!p;if(p)res.textContent='Salió el '+fch(p.fecha)+' a las '+p.hsalida+' · Conductor: '+(p.conductor||'—')+(p.motivo?' · Motivo: '+p.motivo:'')+(p.kmsal?' · Km de salida: '+p.kmsal:'')+(p.combustible?' · Combustible: '+p.combustible:'')};
 const a=el('div',null,'fila');a.append(campo('Fecha de entrada','date','fregreso',hoy()),campo('Hora de entrada','time','hregreso',ahora()));
 f.append(l,res,a,campo('Kilometraje de entrada','number','kmreg'),campo('Combustible de entrada','select','combustibler','',COMB),campo('Observaciones','area','obsr'));
 pad=crearPad('Firma de entrada (con el dedo)');f.append(pad.el,el('button','Guardar entrada','pri'));

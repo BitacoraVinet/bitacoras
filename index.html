@@ -338,13 +338,14 @@ const $=id=>document.getElementById(id);
 const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const SN=['','Sí','No'];
 const CAR=['','ACC-280','CL349879'];
+const PLACA_TXT={'ACC-280':'ACC-280 Vitara'},pt=p=>PLACA_TXT[p]||p;
 const campos={
 planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable','text',{auto:1}),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')],
-carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
-const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')];
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR,lbl:pt}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
+const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR,lbl:pt}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')];
 const mcampos={
 planta:()=>[F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próximo mantenimiento','date'),F('adj','Adjuntos (imágenes y documentos)','adj')],
-carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR,lbl:pt}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
 let sb=null,tab='planta',edit=null,editm=null,editd=null,db=null,dl=null,data={planta:[],carros:[],dekra:[],uso:[]},filtro='';
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fch=s=>s?s.split('-').reverse().join('/'):'—';
@@ -413,9 +414,9 @@ if(c.t==='adj'){const w=adjWidget(c,vals[c.k]);f._adj[c.k]=w;f.append(w.el);cont
 const lab=el('label',c.l,c.t==='area'?'full':'');
 const i=el(c.t==='select'?'select':c.t==='area'?'textarea':'input');
 i.name=c.k;
-if(c.o)c.o.forEach(o=>i.add(new Option(o||'—',o)));else if(c.t!=='area')i.type=c.t;
+if(c.o)c.o.forEach(o=>i.add(new Option((c.lbl?c.lbl(o):o)||'—',o)));else if(c.t!=='area')i.type=c.t;
 if(c.t==='number'){i.step='any';i.min=0;if(c.max)i.max=c.max}
-if(c.req)i.required=true;
+if(c.req)i.required=true;if(c.max&&c.t==='text')i.maxLength=c.max;
 const v=vals[c.k]??(c.k==='fecha'?hoy():c.auto&&!editando?yoNombre:null);if(v!=null)i.value=v;
 lab.append(i);f.append(lab)}
 const b=el('div',null,'full'),s=el('button',editando?'Guardar cambios':etq,'primary');b.append(s);
@@ -451,14 +452,14 @@ if(coleccion()!=='carros'){const u=k=>o.find(r=>r[k]),a=u('l1'),m=u('prox');
 box('Amperaje (A)',a?a.l1:'—',a&&'Medido '+fch(a.fecha));
 box('Próximo mantenimiento',fch(m?.prox),m?.prox&&m.prox<hoy()?'Vencido':m&&'Último '+fch(m.fecha))}
 else{for(const n of [...new Set(['ACC-280','CL349879',...carros()])]){const r=o.find(x=>x.carro===n&&x.prox);
-box(n,r?fch(r.prox):'—',r?(r.prox<hoy()?'Mantenimiento vencido. ':'Próximo mantenimiento. ')+(r.proxkm?'A los '+r.proxkm+' km':''):'Sin mantenimiento anotado');
+box(pt(n),r?fch(r.prox):'—',r?(r.prox<hoy()?'Mantenimiento vencido. ':'Próximo mantenimiento. ')+(r.proxkm?'A los '+r.proxkm+' km':''):'Sin mantenimiento anotado');
 const d=orden('dekra').find(x=>x.carro===n&&x.prox);
-box('Dekra '+n,d?fch(d.prox):'—',d?(d.prox<hoy()?'Revisión vencida. ':'Próxima revisión. ')+'Última: '+fch(d.fecha):'Sin fechas de Dekra')}}}
+box('Dekra '+pt(n),d?fch(d.prox):'—',d?(d.prox<hoy()?'Revisión vencida. ':'Próxima revisión. ')+'Última: '+fch(d.fecha):'Sin fechas de Dekra')}}}
 const esMant=r=>!!(r.fmant||r.trabajo||r.prox||r.proxkm);
 const esRev=r=>['resp','frecarga','recargado','l1','obs'].some(k=>r[k])||!esMant(r);
 function lista(){
 const sel=$('filter'),esP=coleccion()!=='carros';sel.hidden=esP;
-if(!esP){const ops=carros();sel.textContent='';sel.add(new Option('Todos',''));ops.forEach(o=>sel.add(new Option(o,o)));
+if(!esP){const ops=carros();sel.textContent='';sel.add(new Option('Todos',''));ops.forEach(o=>sel.add(new Option(pt(o),o)));
 if(!ops.includes(filtro))filtro='';sel.value=filtro}
 if(tab==='planta'||tab==='carros')return;
 const base=orden().filter(r=>esP||!filtro||r.carro===filtro),todos=filtroHist(base);resumenFiltro(todos.length,base.length);
@@ -480,7 +481,7 @@ const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['pr
 const t=el('table',null,modo==='dekra'?'tk':modo==='carros'?'tc':''),h=t.createTHead().insertRow(),body=t.createTBody();
 for(const [,n] of [...cols,['','Adjuntos'],['','Acciones']])h.append(el('th',n));
 for(const r of rows){const tr=body.insertRow();
-for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='prox'||k==='fmant'||k==='frecarga'?fch(r[k]):r[k]||'—'));
+for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='prox'||k==='fmant'||k==='frecarga'?fch(r[k]):k==='carro'?pt(r[k])||'—':r[k]||'—'));
 tr.append(adjAdd(el('td','—'),r.adj));
 const td=tr.insertCell();td.append(...botones(r,modo))}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
@@ -489,7 +490,7 @@ function menu(){const n=$('menu');n.textContent='';
 if(coleccion()!=='carros')return;
 for(const v of ['',...carros()]){const b=el('button');
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(v?ICO:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M15 17l2 2 4-4')+'"/></svg>';
-b.append(el('span',v||'Todos los carros'));
+b.append(el('span',v?pt(v):'Todos los carros'));
 b.setAttribute('aria-current',v===filtro);
 b.onclick=()=>{filtro=v;editm=null;editd=null;mformulario(v?{carro:v}:{});dformulario(v?{carro:v}:{});pintar()};
 n.append(b)}}
@@ -564,8 +565,8 @@ const filas=[],pl=ult(data.planta,'prox');
 filas.push({eq:'Planta eléctrica',tipo:'Mantenimiento',f:pl?.prox,det:'',u:pl?.fecha});
 for(const n of [...new Set(['ACC-280','CL349879',...carros()])]){
 const m=ult(data.carros.filter(x=>x.carro===n),'prox'),d=ult(data.dekra.filter(x=>x.carro===n),'prox');
-filas.push({eq:n,tipo:'Mantenimiento',f:m?.prox,det:m?.proxkm?'A los '+m.proxkm+' km':'',u:m?.fecha});
-filas.push({eq:n,tipo:'Dekra CR',f:d?.prox,det:'',u:d?.fecha})}
+filas.push({eq:pt(n),tipo:'Mantenimiento',f:m?.prox,det:m?.proxkm?'A los '+m.proxkm+' km':'',u:m?.fecha});
+filas.push({eq:pt(n),tipo:'Dekra CR',f:d?.prox,det:'',u:d?.fecha})}
 const dia=f=>Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);
 for(const x of filas)x.d=x.f?dia(x.f):null;
 filas.sort((a,b)=>(a.d==null)-(b.d==null)||a.d-b.d);
@@ -684,8 +685,8 @@ const sinSim=x=>sinAc(x).replace(/[^a-z0-9]/g,'');
 const ultReg=(arr,k)=>[...arr].sort((a,b)=>((b.fecha||'')+b.id).localeCompare((a.fecha||'')+a.id)).find(x=>!k||x[k]);
 function cuando(f){const d=Math.round((new Date(f+'T00:00:00')-new Date(hoy()+'T00:00:00'))/864e5);return fch(f)+' ('+(d<0?'venció hace '+(-d)+(d===-1?' día':' días'):d===0?'es hoy':'faltan '+d+(d===1?' día':' días'))+')'}
 function infoCarro(n){const rs=data.carros.filter(x=>x.carro===n),m=ultReg(rs,'prox'),k=ultReg(rs,'km'),d=ultReg(data.dekra.filter(x=>x.carro===n),'prox'),l=ultReg(rs),u=puedeVer('uso')?ultReg(data.uso.filter(x=>x.placa===n)):null;
-if(!rs.length&&!d&&!u)return n+': todavía no hay registros.';
-return [n,'• Próximo mantenimiento: '+(m?cuando(m.prox)+(m.proxkm?', a los '+m.proxkm+' km':''):'sin fecha anotada'),
+if(!rs.length&&!d&&!u)return pt(n)+': todavía no hay registros.';
+return [pt(n),'• Próximo mantenimiento: '+(m?cuando(m.prox)+(m.proxkm?', a los '+m.proxkm+' km':''):'sin fecha anotada'),
 '• Último km de mantenimiento: '+(k?k.km+' km ('+fch(k.fecha)+')':'sin dato'),
 '• Próxima revisión Dekra CR: '+(d?cuando(d.prox):'sin fecha anotada'),
 l?'• Último registro: '+fch(l.fecha)+(l.taller?' en '+l.taller:''):'',u?'• Último uso: '+fch(u.fecha)+' · '+(u.conductor||'—')+(u.hsalida?' · salida '+u.hsalida:'')+(u.combustible?' · combustible '+u.combustible+(u.combustibler?' → '+u.combustibler:''):'')+(u.hregreso?' · regreso '+(u.fregreso?fch(u.fregreso)+' ':'')+u.hregreso:' · aún sin regreso'):''].filter(Boolean).join('\n')}
@@ -832,9 +833,9 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1,auto:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1,auto:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas(),lbl:pt}),F('motivo','Motivo de salida','text',{req:1,max:120}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
 const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
-const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
+const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('motivo','Motivo de salida','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
 var umodo='salida',uentId=null,upads={};
@@ -855,11 +856,11 @@ return {el:cont,val:()=>has?cv.toDataURL('image/png'):''}}
 function llenarPick(){const s=$('upick');if(!s)return;
 const p=pendientes();s.textContent='';
 s.add(new Option(p.length?'Elija el vehículo que está entrando…':'No hay vehículos pendientes de entrada',''));
-for(const r of p)s.add(new Option(r.placa+' · '+(r.conductor||'—')+' · salió '+fch(r.fecha)+' '+r.hsalida,r.id));
+for(const r of p)s.add(new Option(pt(r.placa)+' · '+(r.conductor||'—')+' · salió '+fch(r.fecha)+' '+r.hsalida,r.id));
 if(p.some(r=>r.id===uentId))s.value=uentId;else uentId=null;
 resumenPick()}
 function resumenPick(){const t=$('uresumen');if(!t)return;const r=data.uso.find(x=>x.id===uentId);
-t.textContent=r?'Salió el '+fch(r.fecha)+' a las '+r.hsalida+' · Conductor: '+(r.conductor||'—')+(r.kmsal?' · Km de salida: '+r.kmsal:'')+(r.combustible?' · Combustible de salida: '+r.combustible:'')+(r.obs?' · Obs.: '+r.obs:''):''}
+t.textContent=r?'Salió el '+fch(r.fecha)+' a las '+r.hsalida+' · Conductor: '+(r.conductor||'—')+(r.motivo?' · Motivo: '+r.motivo:'')+(r.kmsal?' · Km de salida: '+r.kmsal:'')+(r.combustible?' · Combustible de salida: '+r.combustible:'')+(r.obs?' · Obs.: '+r.obs:''):''}
 function usegmento(){const n=pendientes().length;
 $('ms').setAttribute('aria-pressed',String(umodo==='salida'));$('me').setAttribute('aria-pressed',String(umodo==='entrada'));
 $('me').textContent='Registrar entrada'+(n?' ('+n+' pendiente'+(n===1?'':'s')+')':'')}
@@ -900,25 +901,25 @@ editu=null;uentId=null;if(m==='editar')umodo='salida';uformulario();$('msg').tex
 $('uok').textContent=txt;setTimeout(()=>{$('uok').textContent=''},5000)}
 catch(er){btn.disabled=false;err(er&&er.adj?ADJ_ERR:'No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.')}};
 function ulista(){
-const sel=$('ufilter'),ops=placas().slice(1);sel.textContent='';sel.add(new Option('Todas las placas',''));ops.forEach(o=>sel.add(new Option(o,o)));if(!ops.includes(ufil))ufil='';sel.value=ufil;
+const sel=$('ufilter'),ops=placas().slice(1);sel.textContent='';sel.add(new Option('Todas las placas',''));ops.forEach(o=>sel.add(new Option(pt(o),o)));if(!ops.includes(ufil))ufil='';sel.value=ufil;
 const caja=$('ulist');caja.textContent='';usegmento();if(umodo==='entrada')llenarPick();
 if(usoErr){$('usum').textContent='';caja.append(el('li','Falta crear la tabla de uso de carros en Supabase. El administrador debe ejecutar el archivo setup-uso-y-permisos.sql.'));return}
 if(!cargado.uso){$('usum').textContent='';caja.append(el('li','Cargando registros…'));return}
 const base=[...data.uso].sort((a,b)=>((b.fecha||'')+(b.hsalida||'')+b.id).localeCompare((a.fecha||'')+(a.hsalida||'')+a.id)).filter(r=>!ufil||r.placa===ufil),rows=filtroHist(base,'u');
 resumenFiltro(rows.length,base.length,'u');
 const fu=data.uso.filter(r=>r.hsalida&&!r.hregreso);
-$('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin entrada registrada: '+fu.map(r=>r.placa+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
+$('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin entrada registrada: '+fu.map(r=>pt(r.placa)+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
 if(!rows.length){caja.append(el('li',base.length?'Ningún registro coincide con la búsqueda.':'Todavía no hay registros de uso.'));return}
 utabla(caja,rows)}
 function utabla(ul,rows){
 const t=el('table',null,'tu'),th=t.createTHead(),h1=th.insertRow(),h2=th.insertRow(),body=t.createTBody();
 const g=(txt,n)=>{const c=el('th',txt,'g');c.colSpan=n;h1.append(c)};
-g('Vehículo y conductor',3);g('SALIDA',5);g('ENTRADA',5);g('',1);
-for(const n of ['Placa','Conductor','Cédula','Fecha y hora','Km','Combustible','Observaciones','Firma','Fecha y hora','Km','Combustible','Observaciones','Firma','Acciones'])h2.append(el('th',n));
+g('Vehículo y conductor',3);g('SALIDA',6);g('ENTRADA',5);g('',1);
+for(const n of ['Placa','Conductor','Cédula','Fecha y hora','Motivo','Km','Combustible','Observaciones','Firma','Fecha y hora','Km','Combustible','Observaciones','Firma','Acciones'])h2.append(el('th',n));
 const fh=(f,h)=>f?fch(f)+(h?' '+h:''):'—';
 const sig=f=>{const c=document.createElement('td');if(firmaOk(f)){const im=new Image();im.src=f;im.alt='Firma';im.className='firma';c.append(im)}else c.textContent='—';return c};
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
-for(const v of [r.placa,r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.kmsal,r.combustible,r.obs])tr.append(el('td',v||'—'));
+for(const v of [pt(r.placa),r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.motivo,r.kmsal,r.combustible,r.obs])tr.append(el('td',v||'—'));
 adjAdd(tr.lastElementChild,r.adj);
 tr.append(sig(r.firma));
 if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=5;tr.append(c)}
@@ -942,8 +943,8 @@ const txt='\ufeff'+[cs.map(c=>c.l),...[...data.uso].sort((a,b)=>((b.fecha||'')+(
 bajar('uso-de-carros-'+hoy()+'.csv',txt,'text/csv;charset=utf-8')};
 $('ublancoBtn').onclick=()=>{const c=$('ublanco');c.textContent='';
 const t=el('table',null,'tu'),h=t.createTHead().insertRow();
-for(const n of ['Placa','Conductor','Cédula','Fecha salida','Hora salida','Km salida','Comb. salida','Firma salida','Fecha entrada','Hora entrada','Km entrada','Comb. entrada','Firma entrada','Observaciones'])h.append(el('th',n));
-const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<14;j++)tr.insertCell().textContent='\u00a0'}
+for(const n of ['Placa','Conductor','Cédula','Fecha salida','Hora salida','Motivo','Km salida','Comb. salida','Firma salida','Fecha entrada','Hora entrada','Km entrada','Comb. entrada','Firma entrada','Observaciones'])h.append(el('th',n));
+const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<15;j++)tr.insertCell().textContent='\u00a0'}
 c.append(t);document.body.classList.add('p-blanco');window.print()};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
 cajasSecc($('aseccs'),null);
