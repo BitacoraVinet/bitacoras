@@ -219,6 +219,7 @@ button[role=tab][hidden]{display:none!important}
 .adjv{display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-start}
 .adjb{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .adjq{font-size:.75rem;padding:2px 8px;border-radius:999px}
+.cdet div{margin:2px 0;font-size:.85rem}.cdet .ant{color:var(--mute);text-decoration:line-through}
 .fpub{display:grid;gap:10px;max-width:520px}.fpit{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#fplist{list-style:none;margin:0;padding:0}.fpub .chk{display:flex;gap:8px;align-items:center}.fpub .chk input{width:auto}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .segb{padding:10px 16px;border-radius:999px;font-weight:600}
@@ -289,7 +290,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <nav id="menu"></nav>
 </aside>
 <div>
-<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="tinst" hidden>Instalar la app en mi celular</button><button type="button" role="menuitem" id="tnom">Mi nombre (responsable)</button><button type="button" role="menuitem" id="tpass">Cambiar mi contraseña</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
+<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" data-tab="cambios" id="tcam" hidden>Registro de cambios</button><button type="button" role="menuitem" id="tinst" hidden>Instalar la app en mi celular</button><button type="button" role="menuitem" id="tnom">Mi nombre (responsable)</button><button type="button" role="menuitem" id="tpass">Cambiar mi contraseña</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
 <main>
 <div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
 <div class="stats" id="stats"></div>
@@ -329,6 +330,13 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <h3 style="margin:10px 0 0">Conductores autorizados</h3>
 <label>Correo<input id="fpcor" type="email" autocomplete="off" placeholder="nombre@vinet.co.cr"></label><label>Nombre completo<input id="fpnom" maxlength="80" autocomplete="off"></label><div><button type="button" class="primary" id="fpagregar">Agregar conductor</button></div>
 <ul id="fplist"></ul><p id="fpmsg" role="status"></p></div>
+</div>
+<div id="cbox" hidden>
+<h2>Registro de cambios</h2>
+<p>Quién creó, editó o borró cada registro, y cuándo. Solo lo ve el administrador. Se muestran los últimos 500 movimientos.</p>
+<form class="filtros" id="cfil" onsubmit="return false"><label>Sección<select id="cs"><option value="">Todas</option><option value="planta">Planta eléctrica</option><option value="carros">Carros</option><option value="dekra">Dekra CR</option><option value="uso">Uso de carros</option><option value="accesos">Accesos</option></select></label><label>Acción<select id="ca"><option value="">Todas</option><option value="crear">Creó</option><option value="editar">Editó</option><option value="borrar">Borró</option></select></label><label>Buscar<input id="cb" type="search" placeholder="Usuario, placa, dato…" autocomplete="off"></label><label>Desde<input id="cd" type="date"></label><label>Hasta<input id="ch" type="date"></label><button type="button" id="cx">Limpiar</button><button type="button" id="crec">Actualizar</button><button type="button" id="ccsv">Descargar CSV</button></form>
+<p id="cres" role="status"></p>
+<ul id="clist"></ul>
 </div>
 </main>
 </div>
@@ -371,14 +379,14 @@ try{const {data,error}=await sb.storage.from('adjuntos').createSignedUrl(a.p,300
 if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
 catch(e){if(w)w.close();$('msg').textContent='No se pudo abrir el archivo. Revise su conexión o sus permisos.'}}
 async function borrarArch(l){const p=(l||[]).map(a=>a&&a.p).filter(Boolean);if(p.length&&sb)try{await sb.storage.from('adjuntos').remove(p)}catch(e){}}
-function adjAdd(td,l){if(!Array.isArray(l)||!l.length)return td;if(td.textContent==='—')td.textContent='';
-const d=el('div',null,'adjv');
-for(const a of l){if(!a||!a.p)continue;const b=el('button','📎 '+(a.n||'archivo'),'adjb');b.type='button';b.title='Abrir '+(a.n||'archivo');b.onclick=()=>verAdj(a);d.append(b)}
+function adjAdd(td,l,txt){if(!Array.isArray(l)||!l.length)return td;if(td.textContent==='—')td.textContent='';
+const d=el('div',null,'adjv');let i=0;
+for(const a of l){if(!a||!a.p)continue;i++;const b=el('button',txt?'📷 '+txt+(l.length>1?' '+i:''):'📎 '+(a.n||'archivo'),'adjb');b.type='button';b.title='Abrir '+(a.n||'archivo');b.onclick=()=>verAdj(a);d.append(b)}
 td.append(d);return td}
 function adjWidget(c,ini){
 const box=el('div',null,'adj full'),inp=el('input'),ul=el('ul',null,'adjl'),msg=el('small',null,'adjm');
 let have=Array.isArray(ini)?ini.filter(a=>a&&a.p&&a.n):[],nuevos=[],quit=[];
-inp.type='file';inp.multiple=true;inp.accept=ADJ_ACC;inp.setAttribute('aria-label',c.l);
+inp.type='file';inp.multiple=true;inp.accept=c.foto?'image/*':ADJ_ACC;inp.setAttribute('aria-label',c.l);
 const mini=(txt,fn)=>{const q=el('button',txt,'adjq');q.type='button';q.onclick=fn;return q};
 const pinta=()=>{ul.textContent='';
 have.forEach((a,i)=>{const li=el('li',null,'adji'),v=el('button','📎 '+a.n,'adjb');v.type='button';v.onclick=()=>verAdj(a);
@@ -388,8 +396,9 @@ const cam=el('input');cam.type='file';cam.accept='image/*';cam.setAttribute('cap
 const bc=el('button','📷 Tomar foto','adjc');bc.type='button';bc.onclick=()=>cam.click();
 const alta=async fl=>{msg.textContent='';
 for(const f of fl){
-if(have.length+nuevos.length>=10){msg.textContent='Máximo 10 archivos por campo.';break}
-if(!ADJ_OK.test(f.name)&&!/^image\//.test(f.type)){msg.textContent='«'+f.name+'» no es un tipo permitido (imágenes, PDF, Word, Excel, PowerPoint o texto).';continue}
+if(have.length+nuevos.length>=(c.foto?3:10)){msg.textContent='Máximo '+(c.foto?3:10)+' archivos en este campo.';break}
+if(c.foto&&!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){msg.textContent='«'+f.name+'» no es una imagen. Tome o elija una foto.';continue}
+if(!c.foto&&!ADJ_OK.test(f.name)&&!/^image\//.test(f.type)){msg.textContent='«'+f.name+'» no es un tipo permitido (imágenes, PDF, Word, Excel, PowerPoint o texto).';continue}
 const g=await comprimir(f);
 if(g.size>ADJ_MAX){msg.textContent='«'+f.name+'» pesa más de 10 MB.';continue}
 nuevos.push(g)}
@@ -398,7 +407,7 @@ inp.onchange=async()=>{await alta([...inp.files]);inp.value=''};
 cam.onchange=async()=>{await alta([...cam.files]);cam.value=''};
 const bar=el('div',null,'adjbar');bar.append(inp,bc,cam);
 box.append(el('span',c.l),bar,ul,msg);pinta();
-return {el:box,quit:()=>quit,
+return {el:box,quit:()=>quit,count:()=>have.length+nuevos.length,
 async val(carpeta,id){
 while(nuevos.length){const f=nuevos[0],p=carpeta+'/'+id+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'-'+safeN(f.name);
 const {error}=await sb.storage.from('adjuntos').upload(p,f,{contentType:f.type||'application/octet-stream'});
@@ -618,12 +627,53 @@ const {error}=await sb.from('uso_conductores').upsert({id:c,d:{nombre:n}});
 if(error)return m.textContent='No se pudo guardar. Revise que haya ejecutado setup-formulario-uso.sql en Supabase.';
 $('fpcor').value=$('fpnom').value='';cargarFp('Agregado ✔ '+n+' ya puede entrar con '+c)};
 $('fpcopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('fpurl').value);$('fpmsg').textContent='Enlace copiado ✔'}catch(e){$('fpurl').select();$('fpmsg').textContent='Copie el enlace marcado (Ctrl+C).'}};
-function pintar(){if(tab==='config')return;if(tab==='uso'){ulista();return}if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
-function cambiar(t){if(rol!=='sin'&&t!=='config'&&!puedeVer(t)){const p=SECC.find(([k])=>puedeVer(k));if(!p)return;t=p[0]}tab=t;edit=null;editm=null;editd=null;editu=null;filtro='';
+var cambiosData=[],CLBL=null;
+const CTAB={planta:'Planta eléctrica',carros:'Carros',dekra:'Dekra CR',uso:'Uso de carros',accesos:'Accesos'},CACC={crear:'Creó',editar:'Editó',borrar:'Borró'};
+const CLBLX={rol:'Permiso',secciones:'Secciones',origen:'Origen',origenr:'Origen de la entrada',correo:'Correo',correor:'Correo de la entrada',firma:'Firma de salida',firmar:'Firma de entrada',ftab:'Foto del tablero (salida)',ftabr:'Foto del tablero (entrada)',adj:'Adjuntos',adjr:'Adjuntos de entrada',nombre:'Nombre',trabajo:'Mantenimiento realizado'};
+function lblCampo(k,t){const fs={planta:()=>[...campos.planta(),...mcampos.planta()],carros:()=>[...campos.carros(),...mcampos.carros()],dekra:dcampos,uso:()=>[...campS(),...campE(false)]}[t];
+const f=fs?fs().find(c=>c.k===k):null;return f?f.l.replace(/ \(obligatoria\)/,''):(CLBLX[k]||k)}
+function fv(v){if(v==null||v==='')return '(vacío)';if(Array.isArray(v))return v.length?v.map(a=>a&&typeof a==='object'?(a.n||'archivo'):String(a)).join(', '):'(vacío)';
+if(typeof v==='object')return JSON.stringify(v).slice(0,80);v=String(v);if(/^\d{4}-\d\d-\d\d$/.test(v))return fch(v);return v.length>90?v.slice(0,90)+'…':v}
+const pl=s=>String(s||'').replace(/^(ACC-280|CL349879)/,m=>pt(m));
+function lineasCambio(r){const d=r.detalle||{},ks=Object.keys(d);
+if(r.accion==='editar')return ks.map(k=>({k,a:fv(d[k]&&d[k].antes),b:fv(d[k]&&d[k].despues)}));
+const v=ks.filter(k=>d[k]!==''&&d[k]!=null&&!(Array.isArray(d[k])&&!d[k].length)&&k!=='origen'&&k!=='origenr');return v.map(k=>({k,v:fv(d[k])}))}
+const fechaCR=s=>new Date(s).toLocaleString('es-CR',{timeZone:'America/Costa_Rica',dateStyle:'short',timeStyle:'short'});
+const diaCR=s=>new Date(new Date(s)-6*36e5).toISOString().slice(0,10);
+function textoCambio(r){const l=lineasCambio(r);return l.map(x=>x.a!==undefined?lblCampo(x.k,r.tabla)+': '+x.a+' → '+x.b:lblCampo(x.k,r.tabla)+': '+x.v).join('; ')}
+async function cargarCambios(){const ul=$('clist');ul.textContent='';ul.append(el('li','Cargando…'));$('cres').textContent='';
+let r=null;try{r=await sb.from('cambios').select('id,fecha,usuario,tabla,reg,etiqueta,accion,detalle').order('id',{ascending:false}).limit(500)}catch(e){}
+if(!r||r.error){ul.textContent='';ul.append(el('li','Falta activar el registro de cambios: ejecute setup-registro-cambios.sql en Supabase.'));return}
+cambiosData=r.data||[];pintarCambios()}
+function filtrarCambios(){const s=$('cs').value,a=$('ca').value,t=normT($('cb').value.trim()),d=$('cd').value,h=$('ch').value;
+return cambiosData.filter(r=>(!s||r.tabla===s)&&(!a||r.accion===a)&&(!d||diaCR(r.fecha)>=d)&&(!h||diaCR(r.fecha)<=h)&&(!t||normT(r.usuario+' '+pl(r.etiqueta)+' '+textoCambio(r)).includes(t)))}
+function pintarCambios(){const ul=$('clist');ul.textContent='';const rows=filtrarCambios();
+$('cres').textContent=rows.length===cambiosData.length?cambiosData.length+' movimientos':rows.length+' de '+cambiosData.length+' movimientos';
+if(!rows.length){ul.append(el('li',cambiosData.length?'Ningún movimiento coincide con el filtro.':'Todavía no hay cambios registrados. Aparecerán desde que se ejecutó setup-registro-cambios.sql.'));return}
+const t=el('table'),h=t.createTHead().insertRow(),b=t.createTBody();
+for(const n of ['Fecha y hora','Usuario','Sección','Registro','Acción','Detalle'])h.append(el('th',n));
+for(const r of rows){const tr=b.insertRow();if(r.accion==='borrar')tr.className='pend';
+tr.append(el('td',fechaCR(r.fecha)),el('td',r.usuario),el('td',CTAB[r.tabla]||r.tabla),el('td',pl(r.etiqueta)||'—'),el('td',CACC[r.accion]||r.accion));
+const td=el('td',null,'cdet');const ls=lineasCambio(r);
+if(!ls.length)td.textContent='—';
+ls.slice(0,10).forEach(x=>{const d=el('div');if(x.a!==undefined){d.append(el('b',lblCampo(x.k,r.tabla)+': '),el('span',x.a,'ant'),' → '+x.b)}else d.append(el('b',lblCampo(x.k,r.tabla)+': '),x.v);td.append(d)});
+if(ls.length>10)td.append(el('div','…y '+(ls.length-10)+' más'));tr.append(td)}
+const li=el('li',null,'tw');li.append(t);ul.append(li)}
+['cs','ca'].forEach(i=>$(i).onchange=pintarCambios);['cb','cd','ch'].forEach(i=>$(i).addEventListener('input',pintarCambios));
+$('cx').onclick=()=>{$('cs').value=$('ca').value=$('cb').value=$('cd').value=$('ch').value='';pintarCambios()};
+$('crec').onclick=cargarCambios;
+$('ccsv').onclick=async()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const txt='\ufeff'+[['Fecha y hora','Usuario','Sección','Registro','Acción','Detalle'],...filtrarCambios().map(r=>[fechaCR(r.fecha),r.usuario,CTAB[r.tabla]||r.tabla,pl(r.etiqueta),CACC[r.accion]||r.accion,textoCambio(r)])].map(f=>f.map(c).join(',')).join('\r\n');
+try{await dl.save({filename:'registro-de-cambios.csv',data:txt})}catch(e){}};
+function pintar(){if(tab==='config'||tab==='cambios')return;if(tab==='uso'){ulista();return}if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
+function cambiar(t){if(rol!=='sin'&&t!=='config'&&t!=='cambios'&&!puedeVer(t)){const p=SECC.find(([k])=>puedeVer(k));if(!p)return;t=p[0]}tab=t;edit=null;editm=null;editd=null;editu=null;filtro='';
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-$('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';$('ubox').hidden=t!=='uso';
+$('cfg').hidden=t!=='config';$('cbox').hidden=t!=='cambios';$('pbox').hidden=t!=='proximos';$('ubox').hidden=t!=='uso';
 if(t==='uso'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Uso de carros';$('desc').textContent='Control diario de vehículos · Responsable: '+RESP_USO;if(umodo==='editar')umodo='salida';uformulario();ulista();return}
+if(t==='cambios'){if(rol!=='admin'){cambiar('planta');return}
+for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
+$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Registro de cambios';$('desc').textContent='Quién creó, editó o borró cada registro.';cargarCambios();return}
 if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';cargarFp();return}
 if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
@@ -833,8 +883,8 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1,auto:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas(),lbl:pt}),F('motivo','Motivo de salida','text',{req:1,max:120}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
-const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1,auto:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas(),lbl:pt}),F('motivo','Motivo de salida','text',{req:1,max:120}),F('kmsal','Kilometraje de salida','number'),F('ftab','Foto del tablero de salida (obligatoria)','adj',{foto:1}),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
+const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('kmreg','Kilometraje de entrada','number'),F('ftabr','Foto del tablero de entrada (obligatoria)','adj',{foto:1}),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
 const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('motivo','Motivo de salida','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
@@ -892,6 +942,9 @@ if(r.fregreso&&f0&&r.fregreso<f0)return err('La fecha de entrada no puede ser an
 if(r.fregreso&&r.fregreso===f0&&h0&&r.hregreso<h0)return err('La hora de entrada no puede ser anterior a la hora de salida.')}
 const ks=m==='entrada'?rec.kmsal:r.kmsal;
 if(m!=='salida'&&r.kmreg!==''&&r.kmreg!=null&&ks!==''&&ks!=null&&Number(r.kmreg)<Number(ks))return err('El kilometraje de entrada no puede ser menor que el de salida ('+ks+').');
+const fa=e.target._adj||{};
+if(m==='salida'&&fa.ftab&&fa.ftab.count()<1)return err('Adjunte la foto del tablero de salida: es obligatoria.');
+if(m==='entrada'&&fa.ftabr&&fa.ftabr.count()<1)return err('Adjunte la foto del tablero de entrada: es obligatoria.');
 if(upads.s)r.firma=upads.s.val();
 if(upads.e)r.firmar=upads.e.val();
 btn.disabled=true;const fm=e.target;
@@ -920,17 +973,17 @@ const fh=(f,h)=>f?fch(f)+(h?' '+h:''):'—';
 const sig=f=>{const c=document.createElement('td');if(firmaOk(f)){const im=new Image();im.src=f;im.alt='Firma';im.className='firma';c.append(im)}else c.textContent='—';return c};
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
 for(const v of [pt(r.placa),r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.motivo,r.kmsal,r.combustible,r.obs])tr.append(el('td',v||'—'));
-adjAdd(tr.lastElementChild,r.adj);
+adjAdd(tr.children[5],r.ftab,'Tablero');adjAdd(tr.lastElementChild,r.adj);
 tr.append(sig(r.firma));
 if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=5;tr.append(c)}
 else{const ke=(r.kmreg!==''&&r.kmreg!=null)?r.kmreg+((r.kmsal!==''&&r.kmsal!=null&&Number(r.kmreg)>=Number(r.kmsal))?' (recorrió '+(Number(r.kmreg)-Number(r.kmsal))+' km)':''):'';
-for(const v of [fh(r.fregreso||r.fecha,r.hregreso),ke,r.combustibler,r.obsr])tr.append(el('td',v||'—'));adjAdd(tr.lastElementChild,r.adjr);tr.append(sig(r.firmar))}
+for(const v of [fh(r.fregreso||r.fecha,r.hregreso),ke,r.combustibler,r.obsr])tr.append(el('td',v||'—'));adjAdd(tr.children[10],r.ftabr,'Tablero');adjAdd(tr.lastElementChild,r.adjr);tr.append(sig(r.firmar))}
 const td=tr.insertCell();
 if(abierto){const b=el('button','Registrar entrada');b.onclick=()=>{editu=null;umodo='entrada';uentId=r.id;uformulario();$('uform').scrollIntoView()};td.append(b,' ')}
 const ed=el('button','Editar'),del=el('button','Borrar');
 ed.onclick=()=>{editu=r.id;umodo='editar';uformulario(r);$('uform').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
-try{await db.collection('uso').doc(r.id).delete();borrarArch([...(r.adj||[]),...(r.adjr||[])])}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
+try{await db.collection('uso').doc(r.id).delete();borrarArch([...(r.adj||[]),...(r.adjr||[]),...(r.ftab||[]),...(r.ftabr||[])])}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
 td.append(ed);if(rol!=='operador')td.append(' ',del)}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
 $('ms').onclick=()=>{editu=null;umodo='salida';uformulario()};
@@ -984,8 +1037,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('inst').hidden)$
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});const ADMIN='crodriguez@vinet.co.cr';
 var rol='sin',yoMail='',yoNombre='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
-$('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
-const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',ROLES[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta');aplicarSecc()}
+$('tcfg').hidden=r!=='admin';$('tcam').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
+const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',ROLES[r]||''));if((tab==='config'||tab==='cambios')&&r!=='admin')cambiar('planta');aplicarSecc()}
 const nombreDe=m=>m.split('@')[0].split(/[._-]+/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(' ');
 function reponerNombre(){if(tab==='planta'&&!edit)formulario();if(tab==='uso'&&umodo==='salida')uformulario()}
 function acceso(mail){
