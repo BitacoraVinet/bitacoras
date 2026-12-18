@@ -338,7 +338,7 @@ const $=id=>document.getElementById(id);
 const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const SN=['','Sí','No'];
 const CAR=['','ACC-280','CL349879'];
-const PLACA_TXT={'ACC-280':'ACC-280 Vitara'},pt=p=>PLACA_TXT[p]||p;
+const PLACA_TXT={'ACC-280':'ACC-280 Vitara','CL349879':'CL349879 APV'},pt=p=>PLACA_TXT[p]||p;
 const campos={
 planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable','text',{auto:1}),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')],
 carros:()=>[F('carro','Carro','select',{req:1,o:CAR,lbl:pt}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
