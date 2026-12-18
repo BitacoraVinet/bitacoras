@@ -684,7 +684,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected
 const hist=t==='historial'||t==='histcarros';
 $('form').hidden=$('ftitle').hidden=hist||t==='carros';
 $('hbar').hidden=$('list').hidden=$('hbar2').hidden=$('list2').hidden=$('filtros').hidden=!hist;
-$('mbox').hidden=hist;$('dbox').hidden=t!=='carros';$('mlist').hidden=$('dlist').hidden=t==='carros';
+$('mbox').hidden=hist;$('dbox').hidden=t!=='carros';$('mlist').hidden=$('dlist').hidden=true;
 $('hbar').querySelector('h2').textContent=t==='histcarros'?'Historial de mantenimientos':'Historial de revisión';
 $('hbar2').querySelector('h2').textContent=t==='histcarros'?'Historial de Dekra CR':'Historial de mantenimientos';
 if(t==='planta'){formulario();mformulario()}else if(t==='carros'){mformulario();dformulario()}
