@@ -184,7 +184,7 @@ nav [aria-current=true]{background:#1d73a0;border-left-color:#fff}
 .filtros input{min-width:150px}
 .filtros #buscar{min-width:220px}
 .filtros small{color:var(--mute);margin-left:auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tcm .tot td{font-weight:700;background:var(--bg)}#ucomb{margin:16px 0}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .kpi{border:1px solid var(--line);background:var(--card);border-left:6px solid var(--line);padding:10px 14px;border-radius:10px}
 .kpi b{display:block;font-size:1.7rem;line-height:1.1}
 .kpi span{font-size:.8rem;color:var(--mute)}
@@ -314,6 +314,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <p id="usum" role="status"></p>
 <div class="bar"><h2>Registros de uso</h2><span><select id="ufilter" aria-label="Filtrar por placa"></select> <button type="button" id="ucsv">Descargar CSV</button> <button type="button" class="imp">Imprimir / PDF</button> <button type="button" id="ublancoBtn" class="imp2">Imprimir hoja en blanco</button></span></div>
 <form class="filtros" id="ufiltros" onsubmit="return false"><label>Buscar<input id="ubuscar" type="search" placeholder="Conductor, placa, observación…" autocomplete="off"></label><label>Desde<input id="udesde" type="date"></label><label>Hasta<input id="uhasta" type="date"></label><button type="button" id="ulimpiar">Limpiar</button><small id="unres" role="status"></small></form>
+<div id="ucomb"></div>
 <ul id="ulist"></ul>
 <div id="ublanco"></div>
 </div>
@@ -964,11 +965,32 @@ const caja=$('ulist');caja.textContent='';usegmento();if(umodo==='entrada')llena
 if(usoErr){$('usum').textContent='';caja.append(el('li','Falta crear la tabla de salidas y entradas en Supabase. El administrador debe ejecutar el archivo setup-uso-y-permisos.sql.'));return}
 if(!cargado.uso){$('usum').textContent='';caja.append(el('li','Cargando registros…'));return}
 const base=[...data.uso].sort((a,b)=>((b.fecha||'')+(b.hsalida||'')+b.id).localeCompare((a.fecha||'')+(a.hsalida||'')+a.id)).filter(r=>!ufil||r.placa===ufil),rows=filtroHist(base,'u');
-resumenFiltro(rows.length,base.length,'u');
+resumenFiltro(rows.length,base.length,'u');ucomb(rows);
 const fu=data.uso.filter(r=>r.hsalida&&!r.hregreso);
 $('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin entrada registrada: '+fu.map(r=>pt(r.placa)+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
 if(!rows.length){caja.append(el('li',base.length?'Ningún registro coincide con la búsqueda.':'Todavía no hay registros de uso.'));return}
 utabla(caja,rows)}
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+function ucomb(rows){const c=$('ucomb');c.textContent='';const m={};
+for(const r of rows){if(r.echocomb!=='Sí')continue;const l=Number(r.litros)||0,mo=Number(r.monto)||0;if(!(l>0||mo>0))continue;
+const k=String(r.fregreso||r.fecha||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(k))continue;const u=r.placa||'—',o=(m[k]=m[k]||{});const a=(o[u]=o[u]||{n:0,l:0,m:0});a.n++;a.l+=l;a.m+=mo}
+const ks=Object.keys(m).sort().reverse();
+c.append(el('h2','Combustible por mes'));
+if(!ks.length){c.append(el('p','Todavía no hay combustible echado en los registros que se muestran.'));return}
+const num=(v,d)=>Number(v).toLocaleString('es-CR',{maximumFractionDigits:d||0}),pl=(m,l)=>l>0?'₡'+num(m/l,0):'—';
+const w=el('div',null,'tw'),t=el('table',null,'tcm'),h=t.createTHead().insertRow(),b=t.createTBody(),csv=[['Mes','Unidad','Cargas','Litros','Colones']];
+for(const n of ['Mes','Unidad','Cargas','Litros','Colones','Colones por litro'])h.append(el('th',n));
+let gl=0,gm=0,gn=0;
+for(const k of ks){const [y,mm]=k.split('-'),nom=MESES[+mm-1]+' '+y;let tl=0,tm=0,tn=0;
+for(const u of Object.keys(m[k]).sort()){const a=m[k][u];tl+=a.l;tm+=a.m;tn+=a.n;const tr=b.insertRow();
+for(const v of [nom,pt(u),a.n,num(a.l,2),'₡'+num(a.m),pl(a.m,a.l)])tr.append(el('td',v));csv.push([nom,pt(u),a.n,a.l,a.m])}
+gl+=tl;gm+=tm;gn+=tn;const tr=b.insertRow();tr.className='tot';
+for(const v of ['Total '+nom,'',tn,num(tl,2),'₡'+num(tm),pl(tm,tl)])tr.append(el('td',v))}
+if(ks.length>1){const tr=b.insertRow();tr.className='tot';for(const v of ['Total general','',gn,num(gl,2),'₡'+num(gm),pl(gm,gl)])tr.append(el('td',v))}
+w.append(t);c.append(w);
+const bt=el('button','Descargar resumen de combustible (CSV)','noimp');bt.type='button';
+bt.onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';bajar('combustible-por-mes.csv','\ufeff'+csv.map(f=>f.map(q).join(',')).join('\r\n'),'text/csv')};
+c.append(bt)}
 function utabla(ul,rows){
 const t=el('table',null,'tu'),th=t.createTHead(),h1=th.insertRow(),h2=th.insertRow(),body=t.createTBody();
 const g=(txt,n)=>{const c=el('th',txt,'g');c.colSpan=n;h1.append(c)};
