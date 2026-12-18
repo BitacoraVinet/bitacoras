@@ -1083,7 +1083,17 @@ function pintarAccesos(lista){const ul=$('alist');ul.textContent='';
 ul.append(el('li',ADMIN+' · Administrador'));
 for(const a of lista.filter(x=>x.correo!==ADMIN)){const li=el('li'),b=el('button','Quitar');b.type='button';
 b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}b.disabled=true;$('amsg').textContent='Eliminando…';const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{accion:'eliminar',correo:a.correo}});b.disabled=false;if(er||d?.error){b.textContent='Quitar';return errAcc('No se pudo eliminar. '+await detErr(er,d))}$('amsg').textContent='Se eliminó la cuenta de '+a.correo+'. Si la agrega de nuevo, se le genera una contraseña nueva y deberá cambiarla al entrar.'};
-li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),b);li.append(detalleSecc(a));ul.append(li)}}
+const rb=el('button','Restablecer contraseña');rb.type='button';
+rb.onclick=async()=>{if(rb.textContent!=='Confirmar restablecer'){rb.textContent='Confirmar restablecer';setTimeout(()=>{if(!rb.disabled)rb.textContent='Restablecer contraseña'},6000);return}
+rb.disabled=true;$('amsg').textContent='Restableciendo…';
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',clave=Array.from(crypto.getRandomValues(new Uint32Array(12)),n=>AL[n%AL.length]).join(''),op=a.rol==='operador';
+const {data:d,error:er}=await sb.functions.invoke('invitar',{body:{correo:a.correo,rol:op?'editor':(['admin','editor','lector'].includes(a.rol)?a.rol:'lector'),clave}});
+rb.disabled=false;rb.textContent='Restablecer contraseña';
+if(er||d?.error){errAcc('No se pudo restablecer la contraseña. '+await detErr(er,d));return}
+let av='';if(op){try{await db.collection('accesos').doc(a.correo).update({rol:'operador'})}catch(e){av=' Revise que su permiso siga siendo "Operador" en la lista.'}}
+$('amsg').textContent='Contraseña restablecida para '+a.correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.'+av;
+const cb=el('button','Copiar contraseña');cb.type='button';cb.onclick=async()=>{try{await navigator.clipboard.writeText(clave);cb.textContent='Copiada ✔'}catch(e){cb.textContent='Selecciónela y copie con Ctrl+C'}};$('amsg').append(' ',cb);$('amsg').scrollIntoView({block:'center'})};
+li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),...(a.correo===yoMail?[]:[rb]),b);li.append(detalleSecc(a));ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
 btn.disabled=true;$('amsg').textContent='Enviando…';
