@@ -34,6 +34,7 @@ canvas{width:100%;height:150px;border:1px dashed #7a8794;border-radius:10px;back
 .exito{text-align:center;padding:10px 0}
 .exito b{font-size:1.4rem;color:#1b7f3b;display:block;margin-bottom:8px}
 small{color:#6b7886}
+.fotos{display:grid;gap:8px}.fotos .barra{display:flex;gap:8px;flex-wrap:wrap}.fotos ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}.fotos li{position:relative}.fotos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #c5ccd4}.fotos li button{position:absolute;top:-6px;right:-6px;padding:2px 8px;border-radius:999px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ async function rpc(fn,args){
 const r=await fetch(URL_API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
 const j=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error(j.message||('No se pudo completar (error '+r.status+').'));return j}
-let correo='',nombre='',modo='salida',pend=[],pad=null;
+let correo='',nombre='',modo='salida',pend=[],pad=null,fotos=null;
 function campo(tit,tipo,nombre,val,opts){const l=el('label',tit);let i;
 if(opts){i=el('select');opts.forEach(o=>i.add(new Option((nombre==='placa'?pt(o):o)||'—',o)))}else if(tipo==='area')i=el('textarea');else{i=el('input');i.type=tipo}
 i.name=nombre;if(val!=null&&val!=='')i.value=val;if(tipo==='number'){i.inputMode='decimal';i.step='any';i.min=0}
@@ -78,6 +79,27 @@ cv.onpointermove=e=>{if(!dib)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()
 cv.onpointerup=cv.onpointercancel=()=>{dib=false};
 b.onclick=()=>{cx.clearRect(0,0,600,150);has=false};
 d.append(el('label',tit),cv,b);return{el:d,val:()=>has?cv.toDataURL('image/png'):''}}
+async function reducir(f){
+if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name))throw new Error('«'+f.name+'» no es una imagen.');
+try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
+const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);
+const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.72));if(b)return b}catch(e){}
+if(f.size<=1900000&&/^image\/(jpeg|png|webp)$/.test(f.type))return f;
+throw new Error('No se pudo preparar la foto. Intente tomarla de nuevo.')}
+function crearFotos(tit){const d=el('div',null,'fotos'),ul=el('ul'),m=el('small'),bar=el('div',null,'barra'),
+cam=el('input'),gal=el('input'),bc=el('button','📷 Tomar foto','pri'),bg=el('button','Elegir de la galería'),lista=[];
+bc.type=bg.type='button';cam.type=gal.type='file';cam.accept=gal.accept='image/*';cam.setAttribute('capture','environment');cam.hidden=gal.hidden=true;
+const pinta=()=>{ul.textContent='';lista.forEach((x,i)=>{const li=el('li'),im=new Image(),q=el('button','✕');im.src=x.url;im.alt='Foto del tablero';q.type='button';q.setAttribute('aria-label','Quitar foto');q.onclick=()=>{URL.revokeObjectURL(x.url);lista.splice(i,1);pinta()};li.append(im,q);ul.append(li)})};
+const alta=async fs=>{m.textContent='';m.className='';for(const f of fs){if(lista.length>=3){m.textContent='Máximo 3 fotos.';break}
+try{const b=await reducir(f);lista.push({blob:b,url:URL.createObjectURL(b)})}catch(e){m.textContent=e.message;m.className='err'}}pinta()};
+cam.onchange=async()=>{await alta([...cam.files]);cam.value=''};gal.onchange=async()=>{await alta([...gal.files]);gal.value=''};
+bc.onclick=()=>cam.click();bg.onclick=()=>gal.click();bar.append(bc,bg,cam,gal);
+d.append(el('label',tit),bar,ul,m);return{el:d,blobs:()=>lista.map(x=>x.blob)}}
+async function subirFoto(blob){
+const dat=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
+const r=await fetch(URL_API+'/functions/v1/foto-uso',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({correo,datos:dat})});
+const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.message||'No se pudo subir la foto (error '+r.status+').');return j}
 function pintar(){
 const f=$('f');f.textContent='';$('m1').textContent='';$('m1').className='msg';
 $('bs').setAttribute('aria-pressed',String(modo==='salida'));$('be').setAttribute('aria-pressed',String(modo==='entrada'));
@@ -86,7 +108,7 @@ if(modo==='salida'){
 const a=el('div',null,'fila');a.append(campo('Fecha de salida','date','fecha',hoy()),campo('Hora de salida','time','hsalida',ahora()));
 f.append(a,campo('Cédula','text','cedula',g('fd')),campo('Placa','select','placa','',['',...PLACAS]),campo('Motivo de salida','text','motivo'),
 campo('Kilometraje de salida','number','kmsal'),campo('Combustible de salida','select','combustible','',COMB),campo('Observaciones','area','obs'));
-pad=crearPad('Firma de salida (con el dedo)');f.append(pad.el,el('button','Guardar salida','pri'));
+fotos=crearFotos('Foto del tablero de salida (obligatoria)');pad=crearPad('Firma de salida (con el dedo)');f.append(fotos.el,pad.el,el('button','Guardar salida','pri'));
 f.elements.motivo.maxLength=120;f.elements.motivo.required=f.elements.placa.required=f.elements.fecha.required=f.elements.hsalida.required=true}
 else{
 const sel=el('select');sel.name='id';sel.required=true;
@@ -96,7 +118,7 @@ const l=el('label','Vehículo que regresa');l.append(sel);const res=el('p',null,
 sel.onchange=()=>{const p=pend.find(x=>x.id===sel.value);res.hidden=!p;if(p)res.textContent='Salió el '+fch(p.fecha)+' a las '+p.hsalida+' · Conductor: '+(p.conductor||'—')+(p.motivo?' · Motivo: '+p.motivo:'')+(p.kmsal?' · Km de salida: '+p.kmsal:'')+(p.combustible?' · Combustible: '+p.combustible:'')};
 const a=el('div',null,'fila');a.append(campo('Fecha de entrada','date','fregreso',hoy()),campo('Hora de entrada','time','hregreso',ahora()));
 f.append(l,res,a,campo('Kilometraje de entrada','number','kmreg'),campo('Combustible de entrada','select','combustibler','',COMB),campo('Observaciones','area','obsr'));
-pad=crearPad('Firma de entrada (con el dedo)');f.append(pad.el,el('button','Guardar entrada','pri'));
+fotos=crearFotos('Foto del tablero de entrada (obligatoria)');pad=crearPad('Firma de entrada (con el dedo)');f.append(fotos.el,pad.el,el('button','Guardar entrada','pri'));
 f.elements.fregreso.required=f.elements.hregreso.required=true;
 const b=f.querySelector('button.pri');b.disabled=!pend.length}
 f.querySelector('button.pri').type='submit'}
@@ -115,8 +137,10 @@ $('be').onclick=async()=>{modo='entrada';try{await actualizar()}catch(e){}pintar
 $('f').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||$('f').querySelector('button.pri'),m=$('m1');
 const d=Object.fromEntries(new FormData(e.target));
 if(modo==='salida'){d.cedula=(d.cedula||'').trim();d.firma=pad.val()}else d.firmar=pad.val();
-btn.disabled=true;m.className='msg';m.textContent='Guardando…';
-try{await rpc('uso_registrar',{correo,accion:modo,datos:d});
+const bl=fotos.blobs();if(!bl.length){m.className='msg err';m.textContent='Adjunte la foto del tablero: es obligatoria.';return}
+btn.disabled=true;m.className='msg';m.textContent='Subiendo foto…';
+try{const sub=[];for(const b of bl)sub.push(await subirFoto(b));d[modo==='salida'?'ftab':'ftabr']=sub;m.textContent='Guardando…';
+await rpc('uso_registrar',{correo,accion:modo,datos:d});
 if(modo==='salida')s('fd',d.cedula);
 $('panel').hidden=true;$('fin').hidden=false}
 catch(er){m.className='msg err';m.textContent=er.message;btn.disabled=false}};
