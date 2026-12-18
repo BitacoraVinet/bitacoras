@@ -219,7 +219,7 @@ button[role=tab][hidden]{display:none!important}
 .adjv{display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-start}
 .adjb{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .adjq{font-size:.75rem;padding:2px 8px;border-radius:999px}
-.fpub{display:grid;gap:10px;max-width:520px}.fpub .chk{display:flex;gap:8px;align-items:center}.fpub .chk input{width:auto}
+.fpub{display:grid;gap:10px;max-width:520px}.fpit{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#fplist{list-style:none;margin:0;padding:0}.fpub .chk{display:flex;gap:8px;align-items:center}.fpub .chk input{width:auto}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .segb{padding:10px 16px;border-radius:999px;font-weight:600}
 .segb[aria-pressed=true]{background:#3563ad;color:#fff;border-color:#3563ad}
@@ -324,8 +324,11 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <p id="amsg" role="status"></p>
 <ul id="alist"></ul>
 <h2 style="margin-top:28px">Formulario público de Uso de carros</h2>
-<p>Los conductores registran salida y entrada <b>sin iniciar sesión</b>, desde este enlace y con el código de acceso. Todo queda en el historial de Uso de carros. Comparta el enlace y el código solo con quienes lo necesiten, y cambie el código si alguien ya no debe usarlo.</p>
-<div class="fpub"><label>Enlace del formulario<input id="fpurl" readonly></label><label>Código de acceso<input id="fpcod" maxlength="30" autocomplete="off" spellcheck="false"></label><label class="chk"><input type="checkbox" id="fpact"> Formulario activo</label><div><button type="button" class="primary" id="fpguardar">Guardar</button> <button type="button" id="fpcopiar">Copiar enlace</button> <button type="button" id="fpnuevo">Generar código nuevo</button></div><p id="fpmsg" role="status"></p></div>
+<p>Los conductores autorizados entran a este enlace <b>con su correo</b> (sin contraseña) y registran salida y entrada de los carros. Todo queda en el historial de Uso de carros con su nombre. Solo funcionan los correos de la lista de abajo.</p>
+<div class="fpub"><label>Enlace del formulario<input id="fpurl" readonly></label><label class="chk"><input type="checkbox" id="fpact"> Formulario activo</label><div><button type="button" id="fpcopiar">Copiar enlace</button></div>
+<h3 style="margin:10px 0 0">Conductores autorizados</h3>
+<label>Correo<input id="fpcor" type="email" autocomplete="off" placeholder="nombre@vinet.co.cr"></label><label>Nombre completo<input id="fpnom" maxlength="80" autocomplete="off"></label><div><button type="button" class="primary" id="fpagregar">Agregar conductor</button></div>
+<ul id="fplist"></ul><p id="fpmsg" role="status"></p></div>
 </div>
 </main>
 </div>
@@ -595,15 +598,24 @@ $('avcerrar').onclick=cerrarAviso;
 $('avver').onclick=()=>{cerrarAviso();cambiar('proximos')};
 $('aviso').addEventListener('click',e=>{if(e.target===$('aviso'))cerrarAviso()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarAviso()});
-async function cargarFp(){const m=$('fpmsg');$('fpurl').value=new URL('uso-de-carros.html',location.href).href;m.textContent='';
-if(!sb)return;let data=null,error=null;try{({data,error}=await sb.from('uso_config').select('d').eq('id','formulario').maybeSingle())}catch(e){error=e}
-if(error||!data){m.textContent='Falta activar el formulario: ejecute setup-formulario-uso.sql en Supabase.';return}
-$('fpcod').value=data.d.codigo||'';$('fpact').checked=data.d.activo!==false}
-$('fpguardar').onclick=async()=>{const m=$('fpmsg'),c=$('fpcod').value.trim();
-if(!/^[A-Za-z0-9]{6,30}$/.test(c))return m.textContent='El código debe tener entre 6 y 30 letras o números, sin espacios.';
-const {error}=await sb.from('uso_config').upsert({id:'formulario',d:{codigo:c,activo:$('fpact').checked}});
-m.textContent=error?'No se pudo guardar. Revise que haya ejecutado setup-formulario-uso.sql en Supabase.':'Guardado ✔ '+($('fpact').checked?'El formulario está activo.':'El formulario está desactivado.')};
-$('fpnuevo').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(8));$('fpcod').value=[...b].map(x=>a[x%a.length]).join('');$('fpmsg').textContent='Presione Guardar para activar el código nuevo.'};
+async function cargarFp(msg){const m=$('fpmsg');$('fpurl').value=new URL('uso-de-carros.html',location.href).href;m.textContent=msg||'';
+const ul=$('fplist');ul.textContent='';if(!sb)return;
+let c=null,l=null;try{c=await sb.from('uso_config').select('d').eq('id','formulario').maybeSingle();l=await sb.from('uso_conductores').select('id,d')}catch(e){}
+if(!c||c.error||!l||l.error){m.textContent='Falta activar el formulario: ejecute setup-formulario-uso.sql en Supabase.';return}
+$('fpact').checked=!c.data||c.data.d.activo!==false;
+const lista=(l.data||[]).sort((a,b)=>String(a.d.nombre||a.id).localeCompare(String(b.d.nombre||b.id)));
+if(!lista.length)ul.append(el('li','Todavía no hay conductores autorizados.'));
+for(const f of lista){const li=el('li',null,'fpit'),b=el('button','Quitar');li.append(el('span',(f.d.nombre||'—')+' · '+f.id),b);
+b.onclick=async()=>{if(b.textContent==='Quitar'){b.textContent='Confirmar';return}
+const {error}=await sb.from('uso_conductores').delete().eq('id',f.id);if(error){$('fpmsg').textContent='No se pudo quitar.';return}cargarFp('Se quitó a '+(f.d.nombre||f.id)+'. Ya no puede entrar al formulario.')};
+ul.append(li)}}
+$('fpact').onchange=async()=>{const {error}=await sb.from('uso_config').upsert({id:'formulario',d:{activo:$('fpact').checked}});$('fpmsg').textContent=error?'No se pudo guardar.':($('fpact').checked?'Formulario activado ✔':'Formulario desactivado ✔')};
+$('fpagregar').onclick=async()=>{const m=$('fpmsg'),c=$('fpcor').value.trim().toLowerCase(),n=$('fpnom').value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c))return m.textContent='Escriba un correo válido.';
+if(!n)return m.textContent='Escriba el nombre completo.';
+const {error}=await sb.from('uso_conductores').upsert({id:c,d:{nombre:n}});
+if(error)return m.textContent='No se pudo guardar. Revise que haya ejecutado setup-formulario-uso.sql en Supabase.';
+$('fpcor').value=$('fpnom').value='';cargarFp('Agregado ✔ '+n+' ya puede entrar con '+c)};
 $('fpcopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('fpurl').value);$('fpmsg').textContent='Enlace copiado ✔'}catch(e){$('fpurl').select();$('fpmsg').textContent='Copie el enlace marcado (Ctrl+C).'}};
 function pintar(){if(tab==='config')return;if(tab==='uso'){ulista();return}if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
 function cambiar(t){if(rol!=='sin'&&t!=='config'&&!puedeVer(t)){const p=SECC.find(([k])=>puedeVer(k));if(!p)return;t=p[0]}tab=t;edit=null;editm=null;editd=null;editu=null;filtro='';
