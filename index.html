@@ -219,6 +219,7 @@ button[role=tab][hidden]{display:none!important}
 .adjv{display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-start}
 .adjb{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .adjq{font-size:.75rem;padding:2px 8px;border-radius:999px}
+.fpub{display:grid;gap:10px;max-width:520px}.fpub .chk{display:flex;gap:8px;align-items:center}.fpub .chk input{width:auto}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .segb{padding:10px 16px;border-radius:999px;font-weight:600}
 .segb[aria-pressed=true]{background:#3563ad;color:#fff;border-color:#3563ad}
@@ -242,10 +243,10 @@ body.lector .seg{display:none}
 body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block}
 #ublanco table{width:100%;border-collapse:collapse}#ublanco th{background:#333;color:#fff}#ublanco td{border:1px solid #666;height:30px}
 .firma{height:26px}}
-#cpass,#inst{position:fixed;inset:0;z-index:70;background:#0b1a33cc;display:grid;place-items:center;padding:16px;overflow:auto}
-#cpass[hidden],#inst[hidden]{display:none!important}
+#cpass,#cnom,#inst{position:fixed;inset:0;z-index:70;background:#0b1a33cc;display:grid;place-items:center;padding:16px;overflow:auto}
+#cpass[hidden],#cnom[hidden],#inst[hidden]{display:none!important}
 .cpbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(380px,100%);display:grid;gap:10px}
-body.lector #cpform{display:grid!important}
+body.lector #cpform,body.lector #cnform{display:grid!important}
 @media(max-width:700px){
 aside{position:sticky;top:0;z-index:30;padding:calc(6px + env(safe-area-inset-top)) 6px 6px}
 .logo{margin:0 6px 4px}.logo img{width:64px}
@@ -266,6 +267,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <form id="rform" hidden><h1>Recuperar contraseña</h1><label>Correo<input name="correo" type="email" required></label><button class="primary">Enviar enlace</button><button type="button" class="link" id="volver">Volver</button></form>
 <p id="lmsg" role="status"></p></div><img id="lgo" alt="vinet."></div>
 <div id="aviso" role="alertdialog" aria-modal="true" aria-labelledby="avtit" aria-describedby="avsub" hidden><div class="avbox"><div class="avhead"><span class="avico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><div><h2 id="avtit">¡Alerta de mantenimiento!</h2><p id="avsub"></p></div></div><div id="avlist"></div><div class="avbtn"><button type="button" id="avver" class="primary">Ver detalle</button><button type="button" id="avcerrar">Cerrar</button></div></div></div>
+<div id="cnom" role="dialog" aria-modal="true" aria-labelledby="cntit" hidden><form id="cnform" class="cpbox"><h2 id="cntit">Mi nombre</h2><label>Nombre completo (se escribe solo como responsable o conductor en los formularios)<input name="nom" maxlength="60" required autocomplete="name"></label><p id="cnmsg" role="status"></p><div><button class="primary">Guardar</button> <button type="button" id="cncan">Cancelar</button></div></form></div>
 <div id="cpass" role="dialog" aria-modal="true" aria-labelledby="cptit" hidden><form id="cpform" class="cpbox"><h2 id="cptit">Cambiar mi contraseña</h2><label>Nueva contraseña (mínimo 8)<input name="p1" type="password" autocomplete="new-password" required></label><label>Repita la contraseña<input name="p2" type="password" autocomplete="new-password" required></label><p id="cpmsg" role="status"></p><div><button class="primary">Guardar</button> <button type="button" id="cpcan">Cancelar</button></div></form></div>
 <div id="inst" role="dialog" aria-modal="true" aria-labelledby="insttit" hidden><div class="cpbox"><h2 id="insttit">Instalar la app</h2><p id="insttxt"></p><div><button type="button" class="primary" id="instok">Entendido</button></div></div></div>
 <div id="bot" hidden><button type="button" id="botbtn" aria-label="Abrir asistente" aria-expanded="false"><canvas id="bot3d" width="150" height="170" aria-hidden="true"></canvas><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 64c0-14 11-20 25-20s25 6 25 20z" fill="#1f4fa3"/><path d="M12 64c.4-5 2.2-8.500 5-11l4 11z" fill="#d6202f"/><path d="M52 64c-.4-5-2.200-8.500-5-11l-4 11z" fill="#d6202f"/><path d="M24 45.500l8 9 8-9z" fill="#fff"/><rect x="8.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><rect x="49.500" y="26" width="6" height="12" rx="3" fill="#0b1a33"/><circle cx="32" cy="29" r="21" fill="#d6202f"/><path d="M29 8.200h6v12h-6z" fill="#fff"/><ellipse cx="32" cy="35" rx="14" ry="12" fill="#f7cfa8"/><path d="M14 27c1-12 35-12 36 0-8-4-28-4-36 0z" fill="#0b1a33"/><path d="M22 21.500c4-2 8-2.500 12-2.500" stroke="#6fd0ff" stroke-width="1.600" fill="none" stroke-linecap="round"/><ellipse class="ojo" cx="26.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><ellipse class="ojo" cx="37.500" cy="32" rx="1.900" ry="2.500" fill="#1b1b1b"/><circle cx="22.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><circle cx="41.500" cy="37" r="2.200" fill="#f08a7a" opacity=".5"/><path d="M26 38.500c3 4 9 4 12 0" stroke="#7a2e1e" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg></button>
@@ -287,7 +289,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <nav id="menu"></nav>
 </aside>
 <div>
-<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="tinst" hidden>Instalar la app en mi celular</button><button type="button" role="menuitem" id="tpass">Cambiar mi contraseña</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
+<div class="topw"><div class="top" id="crumb"></div><div id="perfil" hidden><button type="button" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de usuario"></button><div id="pmenu" role="menu" hidden><div id="quien"></div><button type="button" role="menuitem" data-tab="config" id="tcfg" hidden>Configuración</button><button type="button" role="menuitem" id="tinst" hidden>Instalar la app en mi celular</button><button type="button" role="menuitem" id="tnom">Mi nombre (responsable)</button><button type="button" role="menuitem" id="tpass">Cambiar mi contraseña</button><button type="button" role="menuitem" id="respaldo" hidden>Descargar respaldo (Excel)</button><button type="button" role="menuitem" id="salir">Cerrar sesión</button></div></div></div>
 <main>
 <div class="banner"><small>ESPACIO · BITÁCORAS</small><h1 id="titulo"></h1><p id="desc"></p><canvas id="fx" width="260" height="200" aria-hidden="true"></canvas></div>
 <div class="stats" id="stats"></div>
@@ -321,6 +323,9 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <form id="aform"><label>Correo<input name="correo" type="email" required></label><label>Permiso<select name="rol"><option value="editor">Puede anotar, editar y borrar</option><option value="operador">Puede anotar y editar, no borra</option><option value="admin">Administrador</option><option value="lector">Solo lectura</option></select></label><label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="temp" style="width:auto"> Crear la cuenta ahora con contraseña temporal (sin enviar correo)</label><div class="full chkbox" id="aseccs"></div><div class="full"><button class="primary">Guardar acceso</button></div></form>
 <p id="amsg" role="status"></p>
 <ul id="alist"></ul>
+<h2 style="margin-top:28px">Formulario público de Uso de carros</h2>
+<p>Los conductores registran salida y entrada <b>sin iniciar sesión</b>, desde este enlace y con el código de acceso. Todo queda en el historial de Uso de carros. Comparta el enlace y el código solo con quienes lo necesiten, y cambie el código si alguien ya no debe usarlo.</p>
+<div class="fpub"><label>Enlace del formulario<input id="fpurl" readonly></label><label>Código de acceso<input id="fpcod" maxlength="30" autocomplete="off" spellcheck="false"></label><label class="chk"><input type="checkbox" id="fpact"> Formulario activo</label><div><button type="button" class="primary" id="fpguardar">Guardar</button> <button type="button" id="fpcopiar">Copiar enlace</button> <button type="button" id="fpnuevo">Generar código nuevo</button></div><p id="fpmsg" role="status"></p></div>
 </div>
 </main>
 </div>
@@ -331,7 +336,7 @@ const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const SN=['','Sí','No'];
 const CAR=['','ACC-280','CL349879'];
 const campos={
-planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')],
+planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable','text',{auto:1}),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')],
 carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
 const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')];
 const mcampos={
@@ -408,7 +413,7 @@ i.name=c.k;
 if(c.o)c.o.forEach(o=>i.add(new Option(o||'—',o)));else if(c.t!=='area')i.type=c.t;
 if(c.t==='number'){i.step='any';i.min=0;if(c.max)i.max=c.max}
 if(c.req)i.required=true;
-const v=vals[c.k]??(c.k==='fecha'?hoy():null);if(v!=null)i.value=v;
+const v=vals[c.k]??(c.k==='fecha'?hoy():c.auto&&!editando?yoNombre:null);if(v!=null)i.value=v;
 lab.append(i);f.append(lab)}
 const b=el('div',null,'full'),s=el('button',editando?'Guardar cambios':etq,'primary');b.append(s);
 if(editando){const x=el('button','Cancelar');x.type='button';x.onclick=cancelar;b.append(' ',x)}
@@ -590,6 +595,16 @@ $('avcerrar').onclick=cerrarAviso;
 $('avver').onclick=()=>{cerrarAviso();cambiar('proximos')};
 $('aviso').addEventListener('click',e=>{if(e.target===$('aviso'))cerrarAviso()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarAviso()});
+async function cargarFp(){const m=$('fpmsg');$('fpurl').value=new URL('uso-de-carros.html',location.href).href;m.textContent='';
+if(!sb)return;let data=null,error=null;try{({data,error}=await sb.from('uso_config').select('d').eq('id','formulario').maybeSingle())}catch(e){error=e}
+if(error||!data){m.textContent='Falta activar el formulario: ejecute setup-formulario-uso.sql en Supabase.';return}
+$('fpcod').value=data.d.codigo||'';$('fpact').checked=data.d.activo!==false}
+$('fpguardar').onclick=async()=>{const m=$('fpmsg'),c=$('fpcod').value.trim();
+if(!/^[A-Za-z0-9]{6,30}$/.test(c))return m.textContent='El código debe tener entre 6 y 30 letras o números, sin espacios.';
+const {error}=await sb.from('uso_config').upsert({id:'formulario',d:{codigo:c,activo:$('fpact').checked}});
+m.textContent=error?'No se pudo guardar. Revise que haya ejecutado setup-formulario-uso.sql en Supabase.':'Guardado ✔ '+($('fpact').checked?'El formulario está activo.':'El formulario está desactivado.')};
+$('fpnuevo').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(8));$('fpcod').value=[...b].map(x=>a[x%a.length]).join('');$('fpmsg').textContent='Presione Guardar para activar el código nuevo.'};
+$('fpcopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('fpurl').value);$('fpmsg').textContent='Enlace copiado ✔'}catch(e){$('fpurl').select();$('fpmsg').textContent='Copie el enlace marcado (Ctrl+C).'}};
 function pintar(){if(tab==='config')return;if(tab==='uso'){ulista();return}if(tab==='proximos'){proximos();return}resumen();lista();mant();dlista();menu()}
 function cambiar(t){if(rol!=='sin'&&t!=='config'&&!puedeVer(t)){const p=SECC.find(([k])=>puedeVer(k));if(!p)return;t=p[0]}tab=t;edit=null;editm=null;editd=null;editu=null;filtro='';
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -597,7 +612,7 @@ $('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';$('ubox').hidden=t!
 if(t==='uso'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Uso de carros';$('desc').textContent='Control diario de vehículos · Responsable: '+RESP_USO;if(umodo==='editar')umodo='salida';uformulario();ulista();return}
 if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
-$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
+$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';cargarFp();return}
 if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Siguientes mantenimientos';$('desc').textContent='Próximas fechas de la planta eléctrica, los carros y Dekra CR.';proximos();return}
 const T={planta:['Planta eléctrica','Mantenimiento, gas y amperaje.'],historial:['Historial de planta','Todos los registros guardados de la planta eléctrica.'],carros:['Carros','Mantenimientos y fechas de Dekra CR de los vehículos.'],histcarros:['Historial de carros','Mantenimientos y fechas de Dekra CR guardados de los vehículos.']}[t];
@@ -805,7 +820,7 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1,auto:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
 const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
 const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -937,6 +952,11 @@ if(p!==e.target.p2.value)return $('cpmsg').textContent='Las contraseñas no coin
 const {error}=await sb.auth.updateUser({password:p,data:{cambiar:false}});
 if(error)return $('cpmsg').textContent='No se pudo guardar. '+error.message;
 $('cpmsg').textContent='Listo, su contraseña se cambió.';setTimeout(()=>{$('cpass').hidden=true},1400)};var instPrompt=null;
+$('tnom').onclick=()=>{$('cnmsg').textContent='';$('cnform').nom.value=yoNombre;$('cnom').hidden=false;$('cnform').nom.focus()};
+$('cncan').onclick=()=>{$('cnom').hidden=true};
+$('cnform').onsubmit=async e=>{e.preventDefault();const n=e.target.nom.value.trim().slice(0,60);if(!n)return;
+const {error}=await sb.auth.updateUser({data:{nombre:n}});if(error)return $('cnmsg').textContent='No se pudo guardar el nombre.';
+yoNombre=n;$('cnmsg').textContent='Listo ✔';reponerNombre();setTimeout(()=>{$('cnom').hidden=true},900)};
 const esApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e});
 window.addEventListener('appinstalled',()=>{$('tinst').hidden=true});
@@ -949,12 +969,15 @@ $('inst').hidden=false;$('instok').focus()};
 $('instok').onclick=()=>{$('inst').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('inst').hidden)$('inst').hidden=true});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});const ADMIN='crodriguez@vinet.co.cr';
-var rol='sin',yoMail='',avisado=false;const cargado={};
+var rol='sin',yoMail='',yoNombre='',avisado=false;const cargado={};
 function ponerRol(r,texto){rol=r;$('bot').hidden=r==='sin';if(r!=='sin')bot3dIniciar();setTimeout(avisoMant,0);document.body.classList.toggle('sin',r==='sin');document.body.classList.toggle('lector',r==='lector');
 $('tcfg').hidden=r!=='admin';$('respaldo').hidden=r!=='admin';if(texto)$('noacc').textContent=texto;
 const q=$('quien');q.hidden=!yoMail;q.textContent='';q.append(el('b',yoMail),el('small',ROLES[r]||''));if(tab==='config'&&r!=='admin')cambiar('planta');aplicarSecc()}
+const nombreDe=m=>m.split('@')[0].split(/[._-]+/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(' ');
+function reponerNombre(){if(tab==='planta'&&!edit)formulario();if(tab==='uso'&&umodo==='salida')uformulario()}
 function acceso(mail){
-yoMail=mail;
+yoMail=mail;yoNombre=nombreDe(mail);
+sb.auth.getSession().then(({data})=>{const n=data&&data.session&&data.session.user&&data.session.user.user_metadata&&data.session.user.user_metadata.nombre;if(typeof n==='string'&&n.trim())yoNombre=n.trim();reponerNombre()}).catch(()=>{});
 $('avatar').textContent=(mail[0]||'?').toUpperCase();$('perfil').hidden=false;
 const admin=mail===ADMIN;
 if(admin)ponerRol('admin');
