@@ -206,6 +206,19 @@ button[role=tab][hidden]{display:none!important}
 .solo-imp{display:none}
 #ublanco{display:none}
 .pad{display:block;width:300px;height:80px;max-width:100%;border:1px dashed var(--mute);background:#fff;border-radius:8px;touch-action:none;cursor:crosshair;margin-bottom:6px}
+.adj{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.adj>span{font-size:.85rem;color:var(--mute)}
+.adj input[type=file]{max-width:100%}
+.adjbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adjc{padding:8px 14px;border-radius:999px;font-weight:600}
+.adjl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.adji{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 2px;border:1px solid #6b7f9e66;border-radius:999px;font-size:.85rem}
+.adji.nuevo{border-style:dashed}
+.adji span{padding:0 8px}
+.adjm{color:var(--bad,#c0392b)}
+.adjv{display:flex;flex-direction:column;gap:4px;margin-top:4px;align-items:flex-start}
+.adjb{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:999px}
+.adjq{font-size:.75rem;padding:2px 8px;border-radius:999px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .segb{padding:10px 16px;border-radius:999px;font-weight:600}
 .segb[aria-pressed=true]{background:#3563ad;color:#fff;border-color:#3563ad}
@@ -225,7 +238,7 @@ body.lector .seg{display:none}
 .padf>span{display:block;margin-bottom:4px;font-size:.78rem;color:var(--mute)}
 @media print{@page{size:landscape;margin:10mm}
 #uimp{display:flex!important;justify-content:space-between;align-items:baseline;margin-bottom:8px}#uimp b{font-size:18px}#uimp em{color:#c8102e;font-style:normal;font-weight:700}
-#ucsv,.imp2,.seg,#uok,#ufilter,#utitle,#ufiltros,#uform,#usum,#ubox .bar h2{display:none!important}
+#ucsv,.imp2,.adj,.seg,#uok,#ufilter,#utitle,#ufiltros,#uform,#usum,#ubox .bar h2{display:none!important}
 body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block}
 #ublanco table{width:100%;border-collapse:collapse}#ublanco th{background:#333;color:#fff}#ublanco td{border:1px solid #666;height:30px}
 .firma{height:26px}}
@@ -318,12 +331,12 @@ const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const SN=['','Sí','No'];
 const CAR=['','ACC-280','CL349879'];
 const campos={
-planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area')],
-carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
-const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area')];
+planta:()=>[F('fecha','Fecha','date',{req:1}),F('resp','Responsable'),F('frecarga','Gas recargado (fecha)','date'),F('recargado','Gas recargado (opción)','select',{o:['','Recargado','No recargado']}),F('l1','Amperaje (A)','number'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')],
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha','date',{req:1}),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
+const dcampos=()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fecha','Fecha de revisión','date',{req:1}),F('prox','Próxima revisión','date'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')];
 const mcampos={
-planta:()=>[F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próximo mantenimiento','date')],
-carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area')]};
+planta:()=>[F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próximo mantenimiento','date'),F('adj','Adjuntos (imágenes y documentos)','adj')],
+carros:()=>[F('carro','Carro','select',{req:1,o:CAR}),F('fmant','Mantenimiento realizado (fecha)','date'),F('trabajo','Mantenimiento realizado (Sí o No)','select',{req:1,o:SN}),F('prox','Próxima fecha','date'),F('proxkm','Próximo kilometraje','number'),F('km','Kilometraje día de mantenimiento','number'),F('taller','Taller'),F('obs','Observaciones','area'),F('adj','Adjuntos (imágenes y documentos)','adj')]};
 let sb=null,tab='planta',edit=null,editm=null,editd=null,db=null,dl=null,data={planta:[],carros:[],dekra:[],uso:[]},filtro='';
 const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fch=s=>s?s.split('-').reverse().join('/'):'—';
@@ -331,9 +344,64 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.te
 const coleccion=()=>tab==='carros'||tab==='histcarros'?'carros':'planta';
 const orden=(c=coleccion())=>[...data[c]].sort((a,b)=>(b.fecha+b.id).localeCompare(a.fecha+a.id));
 const carros=()=>[...new Set(data.carros.map(r=>r.carro))].sort();
+const ADJ_MAX=10*1024*1024,ADJ_OK=/\.(jpe?g|png|gif|webp|heic|heif|pdf|docx?|xlsx?|pptx?|txt|csv)$/i;
+const ADJ_ACC='image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv';
+const safeN=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function comprimir(f){
+if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<300*1024)return f;
+try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
+const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);
+const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
+if(b&&b.size<f.size)return new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){}
+return f}
+async function verAdj(a){
+const w=window.open('','_blank');
+try{const {data,error}=await sb.storage.from('adjuntos').createSignedUrl(a.p,300);if(error)throw error;
+if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
+catch(e){if(w)w.close();$('msg').textContent='No se pudo abrir el archivo. Revise su conexión o sus permisos.'}}
+async function borrarArch(l){const p=(l||[]).map(a=>a&&a.p).filter(Boolean);if(p.length&&sb)try{await sb.storage.from('adjuntos').remove(p)}catch(e){}}
+function adjAdd(td,l){if(!Array.isArray(l)||!l.length)return td;if(td.textContent==='—')td.textContent='';
+const d=el('div',null,'adjv');
+for(const a of l){if(!a||!a.p)continue;const b=el('button','📎 '+(a.n||'archivo'),'adjb');b.type='button';b.title='Abrir '+(a.n||'archivo');b.onclick=()=>verAdj(a);d.append(b)}
+td.append(d);return td}
+function adjWidget(c,ini){
+const box=el('div',null,'adj full'),inp=el('input'),ul=el('ul',null,'adjl'),msg=el('small',null,'adjm');
+let have=Array.isArray(ini)?ini.filter(a=>a&&a.p&&a.n):[],nuevos=[],quit=[];
+inp.type='file';inp.multiple=true;inp.accept=ADJ_ACC;inp.setAttribute('aria-label',c.l);
+const mini=(txt,fn)=>{const q=el('button',txt,'adjq');q.type='button';q.onclick=fn;return q};
+const pinta=()=>{ul.textContent='';
+have.forEach((a,i)=>{const li=el('li',null,'adji'),v=el('button','📎 '+a.n,'adjb');v.type='button';v.onclick=()=>verAdj(a);
+li.append(v,mini('Quitar',()=>{quit.push(have.splice(i,1)[0]);pinta()}));ul.append(li)});
+nuevos.forEach((f,i)=>{const li=el('li',null,'adji nuevo');li.append(el('span','📎 '+f.name+' · '+kb(f.size)+' (sin guardar)'),mini('Quitar',()=>{nuevos.splice(i,1);pinta()}));ul.append(li)})};
+const cam=el('input');cam.type='file';cam.accept='image/*';cam.setAttribute('capture','environment');cam.hidden=true;cam.setAttribute('aria-label','Tomar foto');
+const bc=el('button','📷 Tomar foto','adjc');bc.type='button';bc.onclick=()=>cam.click();
+const alta=async fl=>{msg.textContent='';
+for(const f of fl){
+if(have.length+nuevos.length>=10){msg.textContent='Máximo 10 archivos por campo.';break}
+if(!ADJ_OK.test(f.name)&&!/^image\//.test(f.type)){msg.textContent='«'+f.name+'» no es un tipo permitido (imágenes, PDF, Word, Excel, PowerPoint o texto).';continue}
+const g=await comprimir(f);
+if(g.size>ADJ_MAX){msg.textContent='«'+f.name+'» pesa más de 10 MB.';continue}
+nuevos.push(g)}
+pinta()};
+inp.onchange=async()=>{await alta([...inp.files]);inp.value=''};
+cam.onchange=async()=>{await alta([...cam.files]);cam.value=''};
+const bar=el('div',null,'adjbar');bar.append(inp,bc,cam);
+box.append(el('span',c.l),bar,ul,msg);pinta();
+return {el:box,quit:()=>quit,
+async val(carpeta,id){
+while(nuevos.length){const f=nuevos[0],p=carpeta+'/'+id+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'-'+safeN(f.name);
+const {error}=await sb.storage.from('adjuntos').upload(p,f,{contentType:f.type||'application/octet-stream'});
+if(error){const x=new Error('adj');x.adj=true;throw x}
+have.push({n:f.name,p,s:f.size});nuevos.shift()}
+pinta();return have.map(a=>({n:a.n,p:a.p,s:a.s}))}}}
+async function subirAdj(f,r,carpeta,id){f._quit=[];for(const k in (f._adj||{})){r[k]=await f._adj[k].val(carpeta,id);f._quit.push(...f._adj[k].quit())}}
+const ADJ_ERR='No se pudieron subir los archivos. El administrador debe ejecutar setup-adjuntos.sql en Supabase, o revise su conexión y que cada archivo pese menos de 10 MB.';
 function armar(f,cs,vals,editando,cancelar,etq){
-f.textContent='';
+f.textContent='';f._adj={};
 for(const c of cs){
+if(c.t==='adj'){const w=adjWidget(c,vals[c.k]);f._adj[c.k]=w;f.append(w.el);continue}
 const lab=el('label',c.l,c.t==='area'?'full':'');
 const i=el(c.t==='select'?'select':c.t==='area'?'textarea':'input');
 i.name=c.k;
@@ -360,9 +428,10 @@ const r=Object.fromEntries(new FormData(e.target));if(r.carro)r.carro=r.carro.tr
 const nuevo=!editId,id=editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),btn=e.submitter;
 if(tipo==='mant'&&nuevo)r.fecha=hoy();
 btn.disabled=true;
-try{const d=db.collection(tipo==='dekra'?'dekra':coleccion()).doc(id);await(nuevo?d.set(r):d.update(r));
+const fm=e.target,car=tipo==='dekra'?'dekra':coleccion();
+try{await subirAdj(fm,r,car,id);const d=db.collection(car).doc(id);await(nuevo?d.set(r):d.update(r));borrarArch(fm._quit);
 if(tipo==='mant'){editm=null;mformulario()}else if(tipo==='dekra'){editd=null;dformulario()}else{edit=null;formulario()}$('msg').textContent=''}
-catch(err){btn.disabled=false;$('msg').textContent='No se pudo guardar. Revise su conexión o sus permisos e intente de nuevo.'}}
+catch(err){btn.disabled=false;$('msg').textContent=err&&err.adj?ADJ_ERR:'No se pudo guardar. Revise su conexión o sus permisos e intente de nuevo.'}}
 $('form').onsubmit=e=>guardar(e,edit,'main');
 $('mform').onsubmit=e=>guardar(e,editm,'mant');
 $('dform').onsubmit=e=>guardar(e,editd,'dekra');
@@ -396,14 +465,15 @@ if(modo==='dekra'){editd=r.id;dformulario(r);$('dform').scrollIntoView();return}
 if(modo){editm=r.id;mformulario(r);$('mform').scrollIntoView();return}
 edit=r.id;formulario(r);$('form').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
-try{await db.collection(modo==='dekra'?'dekra':coleccion()).doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
+try{await db.collection(modo==='dekra'?'dekra':coleccion()).doc(r.id).delete();borrarArch(r.adj)}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
 return rol==='operador'?[ed]:[ed,del]}
 function tabla(ul,rows,modo){
 const cols=modo==='dekra'?[['fecha','Fecha de revisión'],['carro','Carro'],['prox','Próxima revisión'],['obs','Observaciones']]:modo==='carros'?[['fecha','Fecha'],['carro','Carro'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['km','Km día de mantenimiento'],['taller','Taller'],['prox','Próxima fecha'],['proxkm','Próximo km'],['obs','Observaciones']]:modo?[['fecha','Fecha'],['fmant','Fecha mant. realizado'],['trabajo','¿Mant. realizado?'],['prox','Próximo mant.']]:[['fecha','Fecha'],['resp','Responsable'],['frecarga','Fecha gas recargado'],['recargado','Gas recargado'],['l1','Amperaje (A)'],['obs','Observaciones']];
 const t=el('table',null,modo==='dekra'?'tk':modo==='carros'?'tc':''),h=t.createTHead().insertRow(),body=t.createTBody();
-for(const [,n] of [...cols,['','Acciones']])h.append(el('th',n));
+for(const [,n] of [...cols,['','Adjuntos'],['','Acciones']])h.append(el('th',n));
 for(const r of rows){const tr=body.insertRow();
 for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='prox'||k==='fmant'||k==='frecarga'?fch(r[k]):r[k]||'—'));
+tr.append(adjAdd(el('td','—'),r.adj));
 const td=tr.insertCell();td.append(...botones(r,modo))}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
 const ICO='M3 16v-4l2-5h14l2 5v4zM6 16v3M18 16v3';
@@ -425,7 +495,7 @@ if(!rows.length)ul.append(el('li','Todavía no hay fechas de Dekra CR.'));else t
 
 const normT=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function filtroHist(rows,p){p=p||'';const q=normT($(p+'buscar').value.trim()),d=$(p+'desde').value,h=$(p+'hasta').value;
-return rows.filter(r=>(!q||normT(Object.entries(r).filter(([k])=>k!=='id'&&k!=='d'&&k!=='firma').map(([,v])=>v).join(' ')).includes(q))&&(!d||(r.fecha||'')>=d)&&(!h||(r.fecha||'')<=h))}
+return rows.filter(r=>(!q||normT(Object.entries(r).filter(([k])=>k!=='id'&&k!=='d'&&k!=='firma'&&k!=='firmar').map(([,v])=>Array.isArray(v)?v.map(a=>a&&a.n).join(' '):v).join(' ')).includes(q))&&(!d||(r.fecha||'')>=d)&&(!h||(r.fecha||'')<=h))}
 function resumenFiltro(n,t,p){p=p||'';const on=$(p+'buscar').value.trim()||$(p+'desde').value||$(p+'hasta').value;$(p+'nres').textContent=on?n+' de '+t+' registros':''}
 ['buscar','desde','hasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='historial'||tab==='histcarros')lista()}));
 $('limpiar').onclick=()=>{$('buscar').value=$('desde').value=$('hasta').value='';lista()};
@@ -468,7 +538,7 @@ const f=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone
 ...hojas.map((h,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',xhoja(h[1],h[2])])];
 return zipar(f)}
 function hojaDe(nombre,cs,rows){const vis=new Set(),c=[];
-for(const x of cs)if(!vis.has(x.k)){vis.add(x.k);c.push(x)}
+for(const x of cs)if(x.t!=='adj'&&!vis.has(x.k)){vis.add(x.k);c.push(x)}
 if(!c.some(x=>x.k==='obsr'))c.sort((a,b)=>(a.k==='obs')-(b.k==='obs'));
 return [nombre,c.map(x=>({k:x.k,l:x.l,t:x.t,w:x.k==='obs'?48:Math.min(34,Math.max(13,x.l.length*.9+3))})),rows]}
 $('respaldo').onclick=()=>{$('pmenu').hidden=true;$('avatar').setAttribute('aria-expanded','false');
@@ -544,7 +614,7 @@ pintar()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>cambiar(b.dataset.tab));
 $('filter').onchange=e=>{filtro=e.target.value;lista();menu()};
 $('csv').onclick=async()=>{
-const cols=[...new Set([...campos[coleccion()](),...mcampos[coleccion()]()].map(c=>c.k))];
+const cols=[...new Set([...campos[coleccion()](),...mcampos[coleccion()]()].filter(c=>c.t!=='adj').map(c=>c.k))];
 const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
 const txt='\ufeff'+[cols,...orden().map(r=>cols.map(k=>r[k]))].map(f=>f.map(q).join(',')).join('\r\n');
 try{await dl.save({filename:'bitacora-'+coleccion()+'.csv',data:txt})}catch(e){}};
@@ -735,8 +805,8 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area')];
-const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
+const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
 const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
@@ -794,12 +864,12 @@ if(r.fregreso&&f0&&r.fregreso<f0)return err('La fecha de entrada no puede ser an
 if(r.fregreso&&r.fregreso===f0&&h0&&r.hregreso<h0)return err('La hora de entrada no puede ser anterior a la hora de salida.')}
 if(upads.s)r.firma=upads.s.val();
 if(upads.e)r.firmar=upads.e.val();
-btn.disabled=true;
-try{const d=db.collection('uso').doc(id);await(m==='salida'?d.set(r):d.update(r));
+btn.disabled=true;const fm=e.target;
+try{await subirAdj(fm,r,'uso',id);const d=db.collection('uso').doc(id);await(m==='salida'?d.set(r):d.update(r));borrarArch(fm._quit);
 const txt=m==='salida'?'Salida registrada ✔':m==='entrada'?'Entrada registrada ✔':'Cambios guardados ✔';
 editu=null;uentId=null;if(m==='editar')umodo='salida';uformulario();$('msg').textContent='';
 $('uok').textContent=txt;setTimeout(()=>{$('uok').textContent=''},5000)}
-catch(er){btn.disabled=false;err('No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.')}};
+catch(er){btn.disabled=false;err(er&&er.adj?ADJ_ERR:'No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.')}};
 function ulista(){
 const sel=$('ufilter'),ops=placas().slice(1);sel.textContent='';sel.add(new Option('Todas las placas',''));ops.forEach(o=>sel.add(new Option(o,o)));if(!ops.includes(ufil))ufil='';sel.value=ufil;
 const caja=$('ulist');caja.textContent='';usegmento();if(umodo==='entrada')llenarPick();
@@ -820,15 +890,16 @@ const fh=(f,h)=>f?fch(f)+(h?' '+h:''):'—';
 const sig=f=>{const c=document.createElement('td');if(firmaOk(f)){const im=new Image();im.src=f;im.alt='Firma';im.className='firma';c.append(im)}else c.textContent='—';return c};
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
 for(const v of [r.placa,r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.combustible,r.obs])tr.append(el('td',v||'—'));
+adjAdd(tr.lastElementChild,r.adj);
 tr.append(sig(r.firma));
 if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=4;tr.append(c)}
-else{for(const v of [fh(r.fregreso||r.fecha,r.hregreso),r.combustibler,r.obsr])tr.append(el('td',v||'—'));tr.append(sig(r.firmar))}
+else{for(const v of [fh(r.fregreso||r.fecha,r.hregreso),r.combustibler,r.obsr])tr.append(el('td',v||'—'));adjAdd(tr.lastElementChild,r.adjr);tr.append(sig(r.firmar))}
 const td=tr.insertCell();
 if(abierto){const b=el('button','Registrar entrada');b.onclick=()=>{editu=null;umodo='entrada';uentId=r.id;uformulario();$('uform').scrollIntoView()};td.append(b,' ')}
 const ed=el('button','Editar'),del=el('button','Borrar');
 ed.onclick=()=>{editu=r.id;umodo='editar';uformulario(r);$('uform').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
-try{await db.collection('uso').doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
+try{await db.collection('uso').doc(r.id).delete();borrarArch([...(r.adj||[]),...(r.adjr||[])])}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
 td.append(ed);if(rol!=='operador')td.append(' ',del)}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
 $('ms').onclick=()=>{editu=null;umodo='salida';uformulario()};
