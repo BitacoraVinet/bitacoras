@@ -1093,7 +1093,7 @@ if(er||d?.error){errAcc('No se pudo restablecer la contraseña. '+await detErr(e
 let av='';if(op){try{await db.collection('accesos').doc(a.correo).update({rol:'operador'})}catch(e){av=' Revise que su permiso siga siendo "Operador" en la lista.'}}
 $('amsg').textContent='Contraseña restablecida para '+a.correo+'. Contraseña temporal: '+clave+' (cópiela ahora, no se vuelve a mostrar). Deberá cambiarla al entrar.'+av;
 const cb=el('button','Copiar contraseña');cb.type='button';cb.onclick=async()=>{try{await navigator.clipboard.writeText(clave);cb.textContent='Copiada ✔'}catch(e){cb.textContent='Selecciónela y copie con Ctrl+C'}};$('amsg').append(' ',cb);$('amsg').scrollIntoView({block:'center'})};
-li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),...(a.correo===yoMail?[]:[rb]),b);li.append(detalleSecc(a));ul.append(li)}}
+const gb=el('div');gb.style.cssText='display:flex;gap:6px;flex-wrap:wrap';gb.append(...(a.correo===yoMail?[]:[rb]),b);li.append(el('span',a.correo+' · '+(ROLES[a.rol]||'Solo lectura')),gb);li.append(detalleSecc(a));ul.append(li)}}
 $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,correo=f.correo.value.trim().toLowerCase(),btn=e.submitter;
 if(!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo))return $('amsg').textContent='Revise el correo.';
 btn.disabled=true;$('amsg').textContent='Enviando…';
