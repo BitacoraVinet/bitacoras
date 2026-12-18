@@ -205,7 +205,15 @@ body,main{background:#fff!important;color:#000!important}.app{display:block!impo
 button[role=tab][hidden]{display:none!important}
 .solo-imp{display:none}
 #ublanco{display:none}
-#ufirma{display:block;width:300px;height:80px;max-width:100%;border:1px dashed var(--mute);background:#fff;border-radius:8px;touch-action:none;cursor:crosshair;margin-bottom:6px}
+.pad{display:block;width:300px;height:80px;max-width:100%;border:1px dashed var(--mute);background:#fff;border-radius:8px;touch-action:none;cursor:crosshair;margin-bottom:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.segb{padding:10px 16px;border-radius:999px;font-weight:600}
+.segb[aria-pressed=true]{background:#3563ad;color:#fff;border-color:#3563ad}
+body.lector .seg{display:none}
+#uok{color:#1f9d55;font-weight:600;min-height:1.2em;margin:6px 0}
+.uresumen{grid-column:1/-1;margin:0;color:var(--mute);font-size:.85rem}
+.tu th.g{text-align:center;border-bottom:1px solid #ffffff55}
+.pendtxt{color:var(--bad,#c0392b);font-weight:600}
 .firma{height:34px;width:auto;background:#fff;border:1px solid var(--line);border-radius:4px;display:block}
 .chks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
 .chk{display:flex!important;align-items:center;gap:6px;font-size:.85rem;color:var(--ink,inherit)}
@@ -217,7 +225,7 @@ button[role=tab][hidden]{display:none!important}
 .padf>span{display:block;margin-bottom:4px;font-size:.78rem;color:var(--mute)}
 @media print{@page{size:landscape;margin:10mm}
 #uimp{display:flex!important;justify-content:space-between;align-items:baseline;margin-bottom:8px}#uimp b{font-size:18px}#uimp em{color:#c8102e;font-style:normal;font-weight:700}
-#ucsv,.imp2,#ufilter,#utitle,#ufiltros,#uform,#usum,#ubox .bar h2{display:none!important}
+#ucsv,.imp2,.seg,#uok,#ufilter,#utitle,#ufiltros,#uform,#usum,#ubox .bar h2{display:none!important}
 body.p-blanco #ulist{display:none!important}body.p-blanco #ublanco{display:block}
 #ublanco table{width:100%;border-collapse:collapse}#ublanco th{background:#333;color:#fff}#ublanco td{border:1px solid #666;height:30px}
 .firma{height:26px}}
@@ -283,8 +291,10 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <div id="pbox" hidden><div class="kpis" id="kpis"></div><p id="psum"></p><p class="noimp"><button type="button" class="imp">Imprimir / PDF</button></p><div id="plist"></div><p><small>Se toma la fecha "próxima" del registro más reciente de cada equipo. Si no aparece fecha, aún no se ha anotado.</small></p></div>
 <div id="ubox" hidden>
 <div class="solo-imp" id="uimp"><b>Control Diario de Vehículos</b><span>Responsable: Cristofer Rodriguez</span><em>vinet.</em></div>
-<h2 id="utitle">Nuevo registro de uso</h2>
+<div class="seg"><button type="button" class="segb" id="ms" aria-pressed="true">Registrar salida</button><button type="button" class="segb" id="me" aria-pressed="false">Registrar entrada</button></div>
+<h2 id="utitle">Registrar salida</h2>
 <form id="uform"></form>
+<p id="uok" role="status"></p>
 <p id="usum" role="status"></p>
 <div class="bar"><h2>Registros de uso</h2><span><select id="ufilter" aria-label="Filtrar por placa"></select> <button type="button" id="ucsv">Descargar CSV</button> <button type="button" class="imp">Imprimir / PDF</button> <button type="button" id="ublancoBtn" class="imp2">Imprimir hoja en blanco</button></span></div>
 <form class="filtros" id="ufiltros" onsubmit="return false"><label>Buscar<input id="ubuscar" type="search" placeholder="Conductor, placa, observación…" autocomplete="off"></label><label>Desde<input id="udesde" type="date"></label><label>Hasta<input id="uhasta" type="date"></label><button type="button" id="ulimpiar">Limpiar</button><small id="unres" role="status"></small></form>
@@ -459,7 +469,7 @@ const f=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone
 return zipar(f)}
 function hojaDe(nombre,cs,rows){const vis=new Set(),c=[];
 for(const x of cs)if(!vis.has(x.k)){vis.add(x.k);c.push(x)}
-c.sort((a,b)=>(a.k==='obs')-(b.k==='obs'));
+if(!c.some(x=>x.k==='obsr'))c.sort((a,b)=>(a.k==='obs')-(b.k==='obs'));
 return [nombre,c.map(x=>({k:x.k,l:x.l,t:x.t,w:x.k==='obs'?48:Math.min(34,Math.max(13,x.l.length*.9+3))})),rows]}
 $('respaldo').onclick=()=>{$('pmenu').hidden=true;$('avatar').setAttribute('aria-expanded','false');
 const ord=a=>[...a].sort((x,y)=>(y.fecha||'').localeCompare(x.fecha||''));
@@ -515,7 +525,7 @@ function cambiar(t){if(rol!=='sin'&&t!=='config'&&!puedeVer(t)){const p=SECC.fin
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
 $('cfg').hidden=t!=='config';$('pbox').hidden=t!=='proximos';$('ubox').hidden=t!=='uso';
 if(t==='uso'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
-$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Uso de carros';$('desc').textContent='Control diario de vehículos · Responsable: '+RESP_USO;uformulario();ulista();return}
+$('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Uso de carros';$('desc').textContent='Control diario de vehículos · Responsable: '+RESP_USO;if(umodo==='editar')umodo='salida';uformulario();ulista();return}
 if(t==='config'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
 $('menu').textContent='';$('titulo').textContent=$('crumb').textContent='Configuración';$('desc').textContent='Personas con acceso a las bitácoras.';return}
 if(t==='proximos'){for(const i of ['stats','ftitle','form','mbox','dbox','hbar','list','hbar2','list2','filtros'])$(i).hidden=true;
@@ -599,9 +609,9 @@ if(has('ayuda','que puedes','que sabes','opciones')||(t.trim().length<4))return 
 if(has('hola','buenas','buenos dias','buenas tardes','buenas noches')&&t.length<30)return '¡Hola! Soy el asistente de las bitácoras. Pregúnteme por los próximos mantenimientos, la planta o los carros.';
 if(has('fuera','sin regreso','quien tiene','quien se llevo','salio','salida','conductor','uso de')||(has('uso')&&has('carro'))){
 if(no('uso'))return no('uso');
-if(has('como','registr','anot','agreg','llen','firm'))return 'En "Uso de carros" llene fecha, hora de salida, conductor, placa y combustible, firme con el dedo o el mouse y presione "Guardar registro". Cuando el carro regrese, use "Registrar regreso" en esa fila.';
+if(has('como','registr','anot','agreg','llen','firm'))return 'En "Uso de carros" elija "Registrar salida", llene los datos, firme y guárdelo. Cuando el carro regrese, elija "Registrar entrada", seleccione el vehículo, llene la entrada, firme y guárdelo.';
 const fu=data.uso.filter(x=>x.hsalida&&!x.hregreso);
-return fu.length?'Sin regreso registrado:\n'+fu.map(x=>'• '+x.placa+' · '+(x.conductor||'—')+' · salió '+fch(x.fecha)+' '+x.hsalida).join('\n'):'Todos los vehículos registrados están de regreso.'}
+return fu.length?'Sin entrada registrada:\n'+fu.map(x=>'• '+x.placa+' · '+(x.conductor||'—')+' · salió '+fch(x.fecha)+' '+x.hsalida).join('\n'):'Todos los vehículos registrados están de regreso.'}
 if(has('vencid','atrasad'))return no('proximos')||(l=>l.length?'Hay '+l.length+' vencido'+(l.length===1?'':'s')+':\n'+lineas(l):'No hay nada vencido por ahora.')(fl.filter(x=>x.d<0));
 if(car&&!has('como'))return no('carros')||infoCarro(car);
 if(has('dekra','riteve','revision tecnica')){if(no('carros'))return no('carros');const l=fl.filter(x=>x.tipo==='Dekra CR');return l.length?'Revisiones Dekra CR:\n'+lineas(l):'No hay fechas de Dekra CR anotadas.'}
@@ -725,59 +735,104 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const ucampos=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('fregreso','Fecha de regreso','date'),F('hregreso','Hora de regreso','time'),F('combustibler','Combustible de regreso','select',{o:COMB}),F('obs','Observaciones','area')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area')];
+const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area')];
+const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
-function uformulario(vals){vals=vals||{};
-armar($('uform'),ucampos(),editu?vals:Object.assign({hsalida:ahora()},vals),editu,()=>{editu=null;uformulario()},'Guardar registro');
-$('utitle').textContent=editu?'Editar registro de uso':'Nuevo registro de uso';
-const f=$('uform'),lab=el('div',null,'full padf'),cv=el('canvas'),bb=el('button','Borrar firma');
-cv.id='ufirma';cv.width=600;cv.height=160;cv.setAttribute('aria-label','Espacio para firmar');bb.type='button';
+var umodo='salida',uentId=null,upads={};
+const pendientes=()=>data.uso.filter(r=>r.hsalida&&!r.hregreso);
+function crearPad(tit,ini){
+const cont=el('div',null,'full padf'),cv=el('canvas'),bb=el('button','Borrar firma');
+cv.width=600;cv.height=160;cv.className='pad';cv.setAttribute('aria-label',tit);bb.type='button';
 const cx=cv.getContext('2d');cx.lineWidth=4;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#0b1a33';
-hayFirma=false;
-if(firmaOk(vals.firma)){const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,cv.width,cv.height);hayFirma=true};im.src=vals.firma}
-let dib=false;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-cv.onpointerdown=e=>{e.preventDefault();dib=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();hayFirma=true};
+let has=false,dib=false;
+if(firmaOk(ini)){const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,cv.width,cv.height);has=true};im.src=ini}
+const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{e.preventDefault();dib=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();has=true};
 cv.onpointermove=e=>{if(!dib)return;const [x,y]=pos(e);cx.lineTo(x,y);cx.stroke()};
 cv.onpointerup=cv.onpointercancel=()=>{dib=false};
-bb.onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);hayFirma=false};
-lab.append(el('span','Firma del conductor (con el dedo o el mouse)'),cv,bb);f.insertBefore(lab,f.lastElementChild)}
+bb.onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);has=false};
+cont.append(el('span',tit),cv,bb);
+return {el:cont,val:()=>has?cv.toDataURL('image/png'):''}}
+function llenarPick(){const s=$('upick');if(!s)return;
+const p=pendientes();s.textContent='';
+s.add(new Option(p.length?'Elija el vehículo que está entrando…':'No hay vehículos pendientes de entrada',''));
+for(const r of p)s.add(new Option(r.placa+' · '+(r.conductor||'—')+' · salió '+fch(r.fecha)+' '+r.hsalida,r.id));
+if(p.some(r=>r.id===uentId))s.value=uentId;else uentId=null;
+resumenPick()}
+function resumenPick(){const t=$('uresumen');if(!t)return;const r=data.uso.find(x=>x.id===uentId);
+t.textContent=r?'Salió el '+fch(r.fecha)+' a las '+r.hsalida+' · Conductor: '+(r.conductor||'—')+(r.combustible?' · Combustible de salida: '+r.combustible:'')+(r.obs?' · Obs.: '+r.obs:''):''}
+function usegmento(){const n=pendientes().length;
+$('ms').setAttribute('aria-pressed',String(umodo==='salida'));$('me').setAttribute('aria-pressed',String(umodo==='entrada'));
+$('me').textContent='Registrar entrada'+(n?' ('+n+' pendiente'+(n===1?'':'s')+')':'')}
+function uformulario(vals){vals=vals||{};const f=$('uform'),m=umodo;
+const campos=m==='salida'?campS():m==='entrada'?campE(true):[...campS(),...campE(false)];
+const v=m==='salida'?Object.assign({hsalida:ahora()},vals):m==='entrada'?{fregreso:hoy(),hregreso:ahora()}:vals;
+armar(f,campos,v,m==='editar'?editu:null,()=>{editu=null;umodo='salida';uformulario();ulista()},m==='editar'?'Guardar cambios':m==='entrada'?'Registrar entrada':'Registrar salida');
+$('utitle').textContent=m==='salida'?'Registrar salida':m==='entrada'?'Registrar entrada':'Editar registro de uso';
+upads={};
+if(m==='entrada'){const lab=el('label','Vehículo que regresa','full'),s=el('select');s.id='upick';s.onchange=()=>{uentId=s.value||null;resumenPick()};
+const t=el('p',null,'uresumen');t.id='uresumen';lab.append(s);f.insertBefore(t,f.firstChild);f.insertBefore(lab,f.firstChild);llenarPick()}
+if(m!=='entrada')upads.s=crearPad('Firma de salida (con el dedo o el mouse)',vals.firma);
+if(m!=='salida')upads.e=crearPad('Firma de entrada (con el dedo o el mouse)',vals.firmar);
+for(const k of ['s','e'])if(upads[k])f.insertBefore(upads[k].el,f.lastElementChild);
+usegmento()}
 $('uform').onsubmit=async e=>{e.preventDefault();
 if(!db)return $('msg').textContent='No se puede guardar aquí. Abra la página publicada con su cuenta.';
-const r=Object.fromEntries(new FormData(e.target));r.conductor=(r.conductor||'').trim();r.cedula=(r.cedula||'').trim();
-if(r.hregreso&&!r.fregreso)r.fregreso=r.fecha;
-if(r.fregreso&&!r.hregreso){$('msg').textContent='Falta la hora de regreso.';return $('msg').scrollIntoView()}
-if(r.fregreso&&r.fecha&&r.fregreso<r.fecha){$('msg').textContent='La fecha de regreso no puede ser anterior a la fecha de salida.';return $('msg').scrollIntoView()}
-r.firma=hayFirma?$('ufirma').toDataURL('image/png'):'';
-const id=editu||Date.now().toString(36)+Math.random().toString(36).slice(2,6),btn=e.submitter;btn.disabled=true;
-try{const d=db.collection('uso').doc(id);await(editu?d.update(r):d.set(r));editu=null;uformulario();$('msg').textContent=''}
-catch(err){btn.disabled=false;$('msg').textContent='No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.'}};
+const r=Object.fromEntries(new FormData(e.target)),btn=e.submitter,m=umodo;
+const err=t=>{$('msg').textContent=t;$('msg').scrollIntoView()};
+let id,rec=null;
+if(m==='entrada'){id=uentId;rec=data.uso.find(x=>x.id===id);if(!rec)return err('Elija el vehículo que está entrando.')}
+else if(m==='editar')id=editu;
+else id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+if(m!=='entrada'){r.conductor=(r.conductor||'').trim();r.cedula=(r.cedula||'').trim()}
+const f0=m==='entrada'?rec.fecha:r.fecha,h0=m==='entrada'?rec.hsalida:r.hsalida;
+if(m!=='salida'){
+if((r.fregreso||r.hregreso)&&!(r.fregreso&&r.hregreso))return err('Complete la fecha y la hora de entrada.');
+if(r.fregreso&&f0&&r.fregreso<f0)return err('La fecha de entrada no puede ser anterior a la fecha de salida.');
+if(r.fregreso&&r.fregreso===f0&&h0&&r.hregreso<h0)return err('La hora de entrada no puede ser anterior a la hora de salida.')}
+if(upads.s)r.firma=upads.s.val();
+if(upads.e)r.firmar=upads.e.val();
+btn.disabled=true;
+try{const d=db.collection('uso').doc(id);await(m==='salida'?d.set(r):d.update(r));
+const txt=m==='salida'?'Salida registrada ✔':m==='entrada'?'Entrada registrada ✔':'Cambios guardados ✔';
+editu=null;uentId=null;if(m==='editar')umodo='salida';uformulario();$('msg').textContent='';
+$('uok').textContent=txt;setTimeout(()=>{$('uok').textContent=''},5000)}
+catch(er){btn.disabled=false;err('No se pudo guardar. Revise su conexión, sus permisos o que la tabla de uso exista en Supabase.')}};
 function ulista(){
 const sel=$('ufilter'),ops=placas().slice(1);sel.textContent='';sel.add(new Option('Todas las placas',''));ops.forEach(o=>sel.add(new Option(o,o)));if(!ops.includes(ufil))ufil='';sel.value=ufil;
-const caja=$('ulist');caja.textContent='';
+const caja=$('ulist');caja.textContent='';usegmento();if(umodo==='entrada')llenarPick();
 if(usoErr){$('usum').textContent='';caja.append(el('li','Falta crear la tabla de uso de carros en Supabase. El administrador debe ejecutar el archivo setup-uso-y-permisos.sql.'));return}
 if(!cargado.uso){$('usum').textContent='';caja.append(el('li','Cargando registros…'));return}
 const base=[...data.uso].sort((a,b)=>((b.fecha||'')+(b.hsalida||'')+b.id).localeCompare((a.fecha||'')+(a.hsalida||'')+a.id)).filter(r=>!ufil||r.placa===ufil),rows=filtroHist(base,'u');
 resumenFiltro(rows.length,base.length,'u');
 const fu=data.uso.filter(r=>r.hsalida&&!r.hregreso);
-$('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin regreso: '+fu.map(r=>r.placa+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
+$('usum').textContent=fu.length?fu.length+' vehículo'+(fu.length===1?'':'s')+' sin entrada registrada: '+fu.map(r=>r.placa+' ('+(r.conductor||'—')+(r.fecha&&r.fecha!==hoy()?', '+fch(r.fecha):'')+')').join(', '):'Todos los vehículos registrados están de regreso.';
 if(!rows.length){caja.append(el('li',base.length?'Ningún registro coincide con la búsqueda.':'Todavía no hay registros de uso.'));return}
 utabla(caja,rows)}
 function utabla(ul,rows){
-const cols=[['fecha','Fecha salida'],['hsalida','Hora salida'],['conductor','Conductor'],['cedula','Cédula'],['placa','Placa'],['combustible','Combustible salida'],['obs','Observaciones'],['fregreso','Fecha regreso'],['hregreso','Hora regreso'],['combustibler','Combustible regreso']];
-const t=el('table',null,'tu'),h=t.createTHead().insertRow(),body=t.createTBody();
-for(const [,n] of [...cols,['','Firma'],['','Acciones']])h.append(el('th',n));
+const t=el('table',null,'tu'),th=t.createTHead(),h1=th.insertRow(),h2=th.insertRow(),body=t.createTBody();
+const g=(txt,n)=>{const c=el('th',txt,'g');c.colSpan=n;h1.append(c)};
+g('Vehículo y conductor',3);g('SALIDA',4);g('ENTRADA',4);g('',1);
+for(const n of ['Placa','Conductor','Cédula','Fecha y hora','Combustible','Observaciones','Firma','Fecha y hora','Combustible','Observaciones','Firma','Acciones'])h2.append(el('th',n));
+const fh=(f,h)=>f?fch(f)+(h?' '+h:''):'—';
+const sig=f=>{const c=document.createElement('td');if(firmaOk(f)){const im=new Image();im.src=f;im.alt='Firma';im.className='firma';c.append(im)}else c.textContent='—';return c};
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
-for(const [k] of cols)tr.append(el('td',k==='fecha'||k==='fregreso'?fch(r[k]):r[k]||'—'));
-const tf=tr.insertCell();if(firmaOk(r.firma)){const im=new Image();im.src=r.firma;im.alt='Firma de '+(r.conductor||'');im.className='firma';tf.append(im)}else tf.textContent='—';
+for(const v of [r.placa,r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.combustible,r.obs])tr.append(el('td',v||'—'));
+tr.append(sig(r.firma));
+if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=4;tr.append(c)}
+else{for(const v of [fh(r.fregreso||r.fecha,r.hregreso),r.combustibler,r.obsr])tr.append(el('td',v||'—'));tr.append(sig(r.firmar))}
 const td=tr.insertCell();
-if(abierto){const b=el('button','Registrar regreso');b.onclick=()=>{editu=r.id;uformulario(Object.assign({},r,{fregreso:hoy(),hregreso:ahora()}));$('uform').scrollIntoView();const c=$('uform').elements.combustibler;if(c)c.focus()};td.append(b,' ')}
+if(abierto){const b=el('button','Registrar entrada');b.onclick=()=>{editu=null;umodo='entrada';uentId=r.id;uformulario();$('uform').scrollIntoView()};td.append(b,' ')}
 const ed=el('button','Editar'),del=el('button','Borrar');
-ed.onclick=()=>{editu=r.id;uformulario(r);$('uform').scrollIntoView()};
+ed.onclick=()=>{editu=r.id;umodo='editar';uformulario(r);$('uform').scrollIntoView()};
 del.onclick=async()=>{if(del.textContent==='Borrar'){del.textContent='Confirmar borrado';return}
 try{await db.collection('uso').doc(r.id).delete()}catch(e){$('msg').textContent='No se pudo borrar. Revise sus permisos.'}};
 td.append(ed);if(rol!=='operador')td.append(' ',del)}
 const li=el('li',null,'tw');li.append(t);ul.append(li)}
+$('ms').onclick=()=>{editu=null;umodo='salida';uformulario()};
+$('me').onclick=()=>{editu=null;umodo='entrada';uformulario()};
 $('ufilter').onchange=e=>{ufil=e.target.value;ulista()};
 ['ubuscar','udesde','uhasta'].forEach(i=>$(i).addEventListener('input',()=>{if(tab==='uso')ulista()}));
 $('ulimpiar').onclick=()=>{$('ubuscar').value=$('udesde').value=$('uhasta').value='';ulista()};
@@ -786,8 +841,8 @@ const txt='\ufeff'+[cs.map(c=>c.l),...[...data.uso].sort((a,b)=>((b.fecha||'')+(
 bajar('uso-de-carros-'+hoy()+'.csv',txt,'text/csv;charset=utf-8')};
 $('ublancoBtn').onclick=()=>{const c=$('ublanco');c.textContent='';
 const t=el('table',null,'tu'),h=t.createTHead().insertRow();
-for(const n of ['Fecha salida','Hora salida','Conductor','Cédula','Placa','Comb. salida','Observaciones','Fecha regreso','Hora regreso','Comb. regreso','Firma'])h.append(el('th',n));
-const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<11;j++)tr.insertCell().textContent='\u00a0'}
+for(const n of ['Placa','Conductor','Cédula','Fecha salida','Hora salida','Comb. salida','Firma salida','Fecha entrada','Hora entrada','Comb. entrada','Firma entrada','Observaciones'])h.append(el('th',n));
+const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<12;j++)tr.insertCell().textContent='\u00a0'}
 c.append(t);document.body.classList.add('p-blanco');window.print()};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
 cajasSecc($('aseccs'),null);
