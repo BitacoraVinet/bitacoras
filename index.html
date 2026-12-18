@@ -805,9 +805,9 @@ try{await db.collection('accesos').doc(a.correo).update({rol:sp.value,secciones:
 d.append(lp,cj,g);return d}
 const COMB=['','Lleno','3/4','1/2','1/4','Reserva'];
 const placas=()=>['',...new Set([...CAR.slice(1),...carros()])];
-const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
-const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
-const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
+const campS=()=>[F('fecha','Fecha de salida','date',{req:1}),F('hsalida','Hora de salida','time',{req:1}),F('conductor','Conductor','text',{req:1}),F('cedula','Cédula','text'),F('placa','Placa','select',{req:1,o:placas()}),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','select',{o:COMB}),F('obs','Observaciones de salida','area'),F('adj','Adjuntos de salida (imágenes y documentos)','adj')];
+const campE=rq=>[F('fregreso','Fecha de entrada','date',rq?{req:1}:{}),F('hregreso','Hora de entrada','time',rq?{req:1}:{}),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','select',{o:COMB}),F('obsr','Observaciones de entrada','area'),F('adjr','Adjuntos de entrada (imágenes y documentos)','adj')];
+const ucampos=()=>[F('placa','Placa','text'),F('conductor','Conductor','text'),F('cedula','Cédula','text'),F('fecha','Fecha de salida','date'),F('hsalida','Hora de salida','time'),F('kmsal','Kilometraje de salida','number'),F('combustible','Combustible de salida','text'),F('obs','Observaciones de salida','area'),F('fregreso','Fecha de entrada','date'),F('hregreso','Hora de entrada','time'),F('kmreg','Kilometraje de entrada','number'),F('combustibler','Combustible de entrada','text'),F('obsr','Observaciones de entrada','area')];
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const firmaOk=f=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f||'');
 var umodo='salida',uentId=null,upads={};
@@ -832,7 +832,7 @@ for(const r of p)s.add(new Option(r.placa+' · '+(r.conductor||'—')+' · sali�
 if(p.some(r=>r.id===uentId))s.value=uentId;else uentId=null;
 resumenPick()}
 function resumenPick(){const t=$('uresumen');if(!t)return;const r=data.uso.find(x=>x.id===uentId);
-t.textContent=r?'Salió el '+fch(r.fecha)+' a las '+r.hsalida+' · Conductor: '+(r.conductor||'—')+(r.combustible?' · Combustible de salida: '+r.combustible:'')+(r.obs?' · Obs.: '+r.obs:''):''}
+t.textContent=r?'Salió el '+fch(r.fecha)+' a las '+r.hsalida+' · Conductor: '+(r.conductor||'—')+(r.kmsal?' · Km de salida: '+r.kmsal:'')+(r.combustible?' · Combustible de salida: '+r.combustible:'')+(r.obs?' · Obs.: '+r.obs:''):''}
 function usegmento(){const n=pendientes().length;
 $('ms').setAttribute('aria-pressed',String(umodo==='salida'));$('me').setAttribute('aria-pressed',String(umodo==='entrada'));
 $('me').textContent='Registrar entrada'+(n?' ('+n+' pendiente'+(n===1?'':'s')+')':'')}
@@ -862,6 +862,8 @@ if(m!=='salida'){
 if((r.fregreso||r.hregreso)&&!(r.fregreso&&r.hregreso))return err('Complete la fecha y la hora de entrada.');
 if(r.fregreso&&f0&&r.fregreso<f0)return err('La fecha de entrada no puede ser anterior a la fecha de salida.');
 if(r.fregreso&&r.fregreso===f0&&h0&&r.hregreso<h0)return err('La hora de entrada no puede ser anterior a la hora de salida.')}
+const ks=m==='entrada'?rec.kmsal:r.kmsal;
+if(m!=='salida'&&r.kmreg!==''&&r.kmreg!=null&&ks!==''&&ks!=null&&Number(r.kmreg)<Number(ks))return err('El kilometraje de entrada no puede ser menor que el de salida ('+ks+').');
 if(upads.s)r.firma=upads.s.val();
 if(upads.e)r.firmar=upads.e.val();
 btn.disabled=true;const fm=e.target;
@@ -884,16 +886,17 @@ utabla(caja,rows)}
 function utabla(ul,rows){
 const t=el('table',null,'tu'),th=t.createTHead(),h1=th.insertRow(),h2=th.insertRow(),body=t.createTBody();
 const g=(txt,n)=>{const c=el('th',txt,'g');c.colSpan=n;h1.append(c)};
-g('Vehículo y conductor',3);g('SALIDA',4);g('ENTRADA',4);g('',1);
-for(const n of ['Placa','Conductor','Cédula','Fecha y hora','Combustible','Observaciones','Firma','Fecha y hora','Combustible','Observaciones','Firma','Acciones'])h2.append(el('th',n));
+g('Vehículo y conductor',3);g('SALIDA',5);g('ENTRADA',5);g('',1);
+for(const n of ['Placa','Conductor','Cédula','Fecha y hora','Km','Combustible','Observaciones','Firma','Fecha y hora','Km','Combustible','Observaciones','Firma','Acciones'])h2.append(el('th',n));
 const fh=(f,h)=>f?fch(f)+(h?' '+h:''):'—';
 const sig=f=>{const c=document.createElement('td');if(firmaOk(f)){const im=new Image();im.src=f;im.alt='Firma';im.className='firma';c.append(im)}else c.textContent='—';return c};
 for(const r of rows){const tr=body.insertRow(),abierto=r.hsalida&&!r.hregreso;if(abierto)tr.className='pend';
-for(const v of [r.placa,r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.combustible,r.obs])tr.append(el('td',v||'—'));
+for(const v of [r.placa,r.conductor,r.cedula,fh(r.fecha,r.hsalida),r.kmsal,r.combustible,r.obs])tr.append(el('td',v||'—'));
 adjAdd(tr.lastElementChild,r.adj);
 tr.append(sig(r.firma));
-if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=4;tr.append(c)}
-else{for(const v of [fh(r.fregreso||r.fecha,r.hregreso),r.combustibler,r.obsr])tr.append(el('td',v||'—'));adjAdd(tr.lastElementChild,r.adjr);tr.append(sig(r.firmar))}
+if(abierto){const c=el('td','Pendiente de entrada','pendtxt');c.colSpan=5;tr.append(c)}
+else{const ke=(r.kmreg!==''&&r.kmreg!=null)?r.kmreg+((r.kmsal!==''&&r.kmsal!=null&&Number(r.kmreg)>=Number(r.kmsal))?' (recorrió '+(Number(r.kmreg)-Number(r.kmsal))+' km)':''):'';
+for(const v of [fh(r.fregreso||r.fecha,r.hregreso),ke,r.combustibler,r.obsr])tr.append(el('td',v||'—'));adjAdd(tr.lastElementChild,r.adjr);tr.append(sig(r.firmar))}
 const td=tr.insertCell();
 if(abierto){const b=el('button','Registrar entrada');b.onclick=()=>{editu=null;umodo='entrada';uentId=r.id;uformulario();$('uform').scrollIntoView()};td.append(b,' ')}
 const ed=el('button','Editar'),del=el('button','Borrar');
@@ -912,8 +915,8 @@ const txt='\ufeff'+[cs.map(c=>c.l),...[...data.uso].sort((a,b)=>((b.fecha||'')+(
 bajar('uso-de-carros-'+hoy()+'.csv',txt,'text/csv;charset=utf-8')};
 $('ublancoBtn').onclick=()=>{const c=$('ublanco');c.textContent='';
 const t=el('table',null,'tu'),h=t.createTHead().insertRow();
-for(const n of ['Placa','Conductor','Cédula','Fecha salida','Hora salida','Comb. salida','Firma salida','Fecha entrada','Hora entrada','Comb. entrada','Firma entrada','Observaciones'])h.append(el('th',n));
-const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<12;j++)tr.insertCell().textContent='\u00a0'}
+for(const n of ['Placa','Conductor','Cédula','Fecha salida','Hora salida','Km salida','Comb. salida','Firma salida','Fecha entrada','Hora entrada','Km entrada','Comb. entrada','Firma entrada','Observaciones'])h.append(el('th',n));
+const b=t.createTBody();for(let i=0;i<20;i++){const tr=b.insertRow();for(let j=0;j<14;j++)tr.insertCell().textContent='\u00a0'}
 c.append(t);document.body.classList.add('p-blanco');window.print()};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('p-blanco');$('ublanco').textContent=''});
 cajasSecc($('aseccs'),null);
