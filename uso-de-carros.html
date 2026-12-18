@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b3a6b">
-<title>Uso de carros · vinet</title>
+<title>Salidas y entradas · vinet</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -39,7 +39,7 @@ small{color:#6b7886}
 </head>
 <body>
 <main>
-<header><h1>Uso de carros</h1><p>vinet · Registro de salida y entrada de vehículos</p></header>
+<header><h1>Salidas y entradas</h1><p>vinet · Registro de salida y entrada de vehículos</p></header>
 <div class="card" id="acceso">
 <label>Su correo de vinet<input id="cod" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nombre@vinet.co.cr"></label>
 <button class="pri" id="entrar">Continuar</button>
@@ -66,7 +66,7 @@ async function rpc(fn,args){
 const r=await fetch(URL_API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
 const j=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error(j.message||('No se pudo completar (error '+r.status+').'));return j}
-let correo='',nombre='',modo='salida',pend=[],pad=null,fotos=null;
+let correo='',nombre='',modo='salida',pend=[],pad=null,fotos=null,fotos2=null;
 function campo(tit,tipo,nombre,val,opts){const l=el('label',tit);let i;
 if(opts){i=el('select');opts.forEach(o=>i.add(new Option((nombre==='placa'?pt(o):o)||'—',o)))}else if(tipo==='area')i=el('textarea');else{i=el('input');i.type=tipo}
 i.name=nombre;if(val!=null&&val!=='')i.value=val;if(tipo==='number'){i.inputMode='decimal';i.step='any';i.min=0}
@@ -117,9 +117,12 @@ pend.forEach(p=>sel.add(new Option(pt(p.placa)+' · '+(p.conductor||'—')+' · 
 const l=el('label','Vehículo que regresa');l.append(sel);const res=el('p',null,'res');res.hidden=true;
 sel.onchange=()=>{const p=pend.find(x=>x.id===sel.value);res.hidden=!p;if(p)res.textContent='Salió el '+fch(p.fecha)+' a las '+p.hsalida+' · Conductor: '+(p.conductor||'—')+(p.motivo?' · Motivo: '+p.motivo:'')+(p.kmsal?' · Km de salida: '+p.kmsal:'')+(p.combustible?' · Combustible: '+p.combustible:'')};
 const a=el('div',null,'fila');a.append(campo('Fecha de entrada','date','fregreso',hoy()),campo('Hora de entrada','time','hregreso',ahora()));
-f.append(l,res,a,campo('Kilometraje de entrada','number','kmreg'),campo('Combustible de entrada','select','combustibler','',COMB),campo('Observaciones','area','obsr'));
-fotos=crearFotos('Foto del tablero de entrada (obligatoria)');pad=crearPad('Firma de entrada (con el dedo)');f.append(fotos.el,pad.el,el('button','Guardar entrada','pri'));
-f.elements.fregreso.required=f.elements.hregreso.required=true;
+const eco=campo('¿Se le echó combustible a la unidad? (opcional)','select','echocomb','',['','No','Sí']),lit=campo('Litros echados (opcional)','number','litros'),mon=campo('Monto pagado en colones (opcional)','number','monto');
+f.append(l,res,a,campo('Kilometraje de entrada','number','kmreg'),campo('Combustible de entrada','select','combustibler','',COMB),eco,lit,mon,campo('Observaciones','area','obsr'));
+const lim=campo('Limpieza de la unidad al regresar','select','limpieza','',['','Limpio','Sucio']);fotos2=crearFotos('Foto de la limpieza de la unidad (obligatoria)');
+fotos=crearFotos('Foto del tablero de entrada (obligatoria)');pad=crearPad('Firma de entrada (con el dedo)');f.append(fotos.el,lim,fotos2.el,pad.el,el('button','Guardar entrada','pri'));
+f.elements.fregreso.required=f.elements.hregreso.required=f.elements.limpieza.required=true;
+const act=()=>{const on=f.elements.echocomb.value==='Sí';lit.hidden=mon.hidden=!on;f.elements.litros.min=f.elements.monto.min='0'};f.elements.echocomb.onchange=act;act();
 const b=f.querySelector('button.pri');b.disabled=!pend.length}
 f.querySelector('button.pri').type='submit'}
 async function actualizar(){pend=await rpc('uso_pendientes',{correo})}
@@ -136,10 +139,14 @@ $('bs').onclick=()=>{modo='salida';pintar()};
 $('be').onclick=async()=>{modo='entrada';try{await actualizar()}catch(e){}pintar()};
 $('f').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||$('f').querySelector('button.pri'),m=$('m1');
 const d=Object.fromEntries(new FormData(e.target));
+if(modo==='entrada'){if(d.echocomb==='Sí'&&((d.litros!==''&&!(Number(d.litros)>0))||(d.monto!==''&&!(Number(d.monto)>0)))){m.className='msg err';m.textContent='Los litros y el monto deben ser mayores que cero, o déjelos en blanco.';return}if(d.echocomb!=='Sí'){d.litros='';d.monto=''}}
 if(modo==='salida'){d.cedula=(d.cedula||'').trim();d.firma=pad.val()}else d.firmar=pad.val();
 const bl=fotos.blobs();if(!bl.length){m.className='msg err';m.textContent='Adjunte la foto del tablero: es obligatoria.';return}
+const bl2=modo==='entrada'?fotos2.blobs():[];if(modo==='entrada'&&!bl2.length){m.className='msg err';m.textContent='Adjunte la foto de la limpieza de la unidad: es obligatoria.';return}
 btn.disabled=true;m.className='msg';m.textContent='Subiendo foto…';
-try{const sub=[];for(const b of bl)sub.push(await subirFoto(b));d[modo==='salida'?'ftab':'ftabr']=sub;m.textContent='Guardando…';
+try{const sub=[];for(const b of bl)sub.push(await subirFoto(b));d[modo==='salida'?'ftab':'ftabr']=sub;
+if(modo==='entrada'){const s2=[];for(const b of bl2)s2.push(await subirFoto(b));d.flimp=s2}
+m.textContent='Guardando…';
 await rpc('uso_registrar',{correo,accion:modo,datos:d});
 if(modo==='salida')s('fd',d.cedula);
 $('panel').hidden=true;$('fin').hidden=false}
